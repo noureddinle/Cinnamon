@@ -1,0 +1,482 @@
+[project]
+name = "meeting-ai"
+version = "0.1.0"
+description = "AI platform for real-time meeting transcription, understanding, search, and note generation."
+requires-python = ">=3.12,<3.13"
+readme = "README.md"
+
+dependencies = [
+    # -------------------------------------------------------------------------
+    # API
+    # -------------------------------------------------------------------------
+    "fastapi>=0.141.1,<0.142",
+    "uvicorn[standard]>=0.54.0,<0.55",
+
+    # -------------------------------------------------------------------------
+    # Configuration / validation
+    # -------------------------------------------------------------------------
+    "pydantic>=2.13.5,<3.0",
+    "pydantic-settings>=2.15.0,<3.0",
+
+    # -------------------------------------------------------------------------
+    # HTTP / service-to-service communication
+    # -------------------------------------------------------------------------
+    "httpx>=0.28,<1.0",
+
+    # -------------------------------------------------------------------------
+    # Serialization
+    # -------------------------------------------------------------------------
+    "orjson>=3.10,<4.0",
+
+    # -------------------------------------------------------------------------
+    # Reliability
+    # -------------------------------------------------------------------------
+    "tenacity>=9.0,<10.0",
+
+    # -------------------------------------------------------------------------
+    # Logging
+    # -------------------------------------------------------------------------
+    "structlog>=26.1.0,<27.0",
+
+    # -------------------------------------------------------------------------
+    # FastAPI file/form uploads
+    # -------------------------------------------------------------------------
+    "python-multipart>=0.0.20,<1.0",
+
+    # -------------------------------------------------------------------------
+    # Metrics
+    # -------------------------------------------------------------------------
+    "prometheus-client>=0.22,<1.0",
+    "numpy>=2.2,<3.0",
+    "asyncpg>=0.30,<1.0",
+    "pgvector>=0.4,<1.0",
+    "PyJWT>=2.10,<3.0",
+]
+
+
+# =============================================================================
+# OPTIONAL PRODUCTION CAPABILITIES
+# =============================================================================
+
+[project.optional-dependencies]
+
+# -----------------------------------------------------------------------------
+# Speech-to-text
+#
+# Whisper large-v3-turbo will run through faster-whisper / CTranslate2.
+# PyTorch is deliberately NOT required for basic ASR.
+# -----------------------------------------------------------------------------
+asr = [
+    "faster-whisper>=1.2.1,<2.0",
+    "numpy>=2.2,<3.0",
+    "soundfile>=0.13,<1.0",
+]
+
+speakers = [
+    "pyannote-audio>=4.0,<5.0",
+]
+
+
+# -----------------------------------------------------------------------------
+# Local LLM tooling
+#
+# Used for:
+#   - Gemma tokenizer
+#   - development experiments
+#   - model metadata
+#   - local CPU/GPU tests
+#
+# Production Gemma serving will eventually use a separate vLLM service.
+# -----------------------------------------------------------------------------
+llm = [
+    "transformers>=5.17.0,<6.0",
+    "torch>=2.14.0,<2.15",
+    "accelerate>=1.10,<2.0",
+    "safetensors>=0.6,<1.0",
+    "sentencepiece>=0.2,<1.0",
+    "protobuf>=6.0,<7.0",
+]
+
+
+# -----------------------------------------------------------------------------
+# Embeddings / semantic retrieval
+# -----------------------------------------------------------------------------
+embeddings = [
+    "sentence-transformers>=6.1.0,<7.0",
+]
+
+
+# -----------------------------------------------------------------------------
+# PostgreSQL / pgvector
+#
+# Python will only use this where direct AI retrieval/indexing is justified.
+# Node.js remains owner of the main product/business database.
+# -----------------------------------------------------------------------------
+rag = [
+    "sqlalchemy[asyncio]>=2.0,<3.0",
+    "asyncpg>=0.30,<1.0",
+    "pgvector>=0.4,<1.0",
+]
+
+
+# -----------------------------------------------------------------------------
+# Redis
+#
+# Useful for:
+#   - ephemeral transcription session state
+#   - distributed locks
+#   - short-lived caches
+#   - rate limiting
+# -----------------------------------------------------------------------------
+redis = [
+    "redis[hiredis]>=6.0,<7.0",
+]
+
+
+# -----------------------------------------------------------------------------
+# Google Cloud Platform
+#
+# Pub/Sub:
+#   Node <-> Python asynchronous workloads
+#
+# Storage:
+#   temporary meeting/audio objects
+#
+# Secret Manager:
+#   credentials / external search keys
+#
+# Logging:
+#   structured Cloud Logging integration
+# -----------------------------------------------------------------------------
+gcp = [
+    "google-cloud-pubsub",
+    "google-cloud-storage",
+    "google-cloud-secret-manager",
+    "google-cloud-logging",
+]
+
+
+# -----------------------------------------------------------------------------
+# OpenTelemetry
+# -----------------------------------------------------------------------------
+observability = [
+    "opentelemetry-api",
+    "opentelemetry-sdk",
+    "opentelemetry-instrumentation-fastapi",
+    "opentelemetry-instrumentation-httpx",
+]
+
+
+# =============================================================================
+# DEVELOPMENT DEPENDENCIES
+# =============================================================================
+
+[dependency-groups]
+
+test = [
+    "pytest>=8.4,<10.0",
+    "pytest-asyncio>=1.2,<2.0",
+    "httpx2>=2.14,<3.0",
+]
+
+dev = [
+    # Lint / format
+    "ruff>=0.16.9,<0.17",
+
+    # Static typing
+    "mypy>=1.18,<2.0",
+
+    # Tests
+    "pytest>=8.4,<10.0",
+    "pytest-asyncio>=1.2,<2.0",
+    "pytest-cov>=7.0,<8.0",
+
+    # HTTP mocking
+    "respx>=0.22,<1.0",
+
+    # Property-based testing
+    "hypothesis>=6.0,<7.0",
+
+    # Security / dependency audit
+    "pip-audit>=2.9,<3.0",
+
+    # Type support
+    "types-requests",
+    "asyncpg-stubs>=0.32,<1.0",
+]
+
+
+# =============================================================================
+# UV
+# =============================================================================
+
+[tool.uv]
+
+# This is a deployable service, not a distributable Python library.
+package = false
+
+
+# =============================================================================
+# RUFF
+# =============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+indent-width = 4
+
+extend-exclude = [
+    ".git",
+    ".venv",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "models",
+    "artifacts",
+    "dist",
+    "build",
+]
+
+
+[tool.ruff.lint]
+
+select = [
+    # Pyflakes
+    "F",
+
+    # pycodestyle
+    "E",
+    "W",
+
+    # isort
+    "I",
+
+    # pyupgrade
+    "UP",
+
+    # flake8-bugbear
+    "B",
+
+    # flake8-simplify
+    "SIM",
+
+    # async correctness
+    "ASYNC",
+
+    # comprehensions
+    "C4",
+
+    # datetime / timezone correctness
+    "DTZ",
+
+    # logging
+    "G",
+    "LOG",
+
+    # unnecessary code
+    "PIE",
+
+    # pytest
+    "PT",
+
+    # return correctness
+    "RET",
+
+    # security
+    "S",
+
+    # debugger / print
+    "T10",
+    "T20",
+
+    # exception handling
+    "TRY",
+
+    # performance
+    "PERF",
+
+    # Ruff-specific rules
+    "RUF",
+]
+
+ignore = [
+    # Long exception messages are acceptable for domain-level errors.
+    "TRY003",
+
+    # Explicit exception construction remains clearer in many service layers.
+    "EM101",
+    "EM102",
+]
+
+
+[tool.ruff.lint.per-file-ignores]
+
+"tests/**/*.py" = [
+    # asserts are expected in tests
+    "S101",
+
+    # fake passwords/tokens are expected in tests
+    "S105",
+    "S106",
+
+    # test output/debugging may occasionally use print
+    "T201",
+]
+
+"scripts/**/*.py" = [
+    # CLI scripts may intentionally print.
+    "T201",
+]
+
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+combine-as-imports = true
+
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+docstring-code-line-length = 100
+
+
+# =============================================================================
+# MYPY
+# =============================================================================
+
+[tool.mypy]
+python_version = "3.12"
+
+strict = true
+
+plugins = [
+    "pydantic.mypy",
+]
+
+files = [
+    "src",
+]
+
+exclude = [
+    "^models/",
+    "^artifacts/",
+]
+
+# Catch code paths mypy can prove are impossible.
+warn_unreachable = true
+
+# Make error output easier to use in CI.
+pretty = true
+show_error_codes = true
+show_error_context = true
+
+# Explicitly require typed package imports where possible.
+ignore_missing_imports = false
+
+# Avoid implicit Optional behavior.
+no_implicit_optional = true
+
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+
+# Some ML libraries may still not expose complete typing information.
+[[tool.mypy.overrides]]
+module = [
+    "faster_whisper.*",
+    "sentence_transformers.*",
+    "soundfile.*",
+    "pgvector.*",
+    "google.cloud.*",
+    "torch.*",
+    "transformers.*",
+    "pyannote.*",
+]
+ignore_missing_imports = true
+
+
+# =============================================================================
+# PYTEST
+# =============================================================================
+
+[tool.pytest.ini_options]
+
+minversion = "8.0"
+
+testpaths = [
+    "tests",
+]
+
+python_files = [
+    "test_*.py",
+]
+
+python_classes = [
+    "Test*",
+]
+
+python_functions = [
+    "test_*",
+]
+
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--showlocals",
+]
+
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+markers = [
+    "unit: fast isolated tests",
+    "integration: tests involving multiple application components",
+    "e2e: end-to-end service tests",
+    "gpu: tests that require GPU hardware",
+    "model: tests that load ML models",
+    "slow: tests that are intentionally slow",
+]
+
+
+# =============================================================================
+# COVERAGE
+# =============================================================================
+
+[tool.coverage.run]
+branch = true
+source = [
+    "src",
+]
+
+omit = [
+    "tests/*",
+    "scripts/*",
+]
+
+
+[tool.coverage.report]
+
+show_missing = true
+skip_covered = false
+
+# Serious enough to enforce quality,
+# but not so high that developers start writing useless tests.
+fail_under = 85
+
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]
+
+
+[tool.coverage.html]
+directory = "coverage_html_report"

@@ -1,0 +1,35 @@
+# Node dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Python environments, bytecode, and tool output
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage_html_report/
+apps/evaluation/artifacts/
+apps/evaluation/models/
+
+# Local environment files; keep shareable examples
+.env*
+!.env.example
+!.env.*.example
+
+# Terraform working data; provider lockfiles remain versioned
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Local logs and OS files
+*.log
+.DS_Store
