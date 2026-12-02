@@ -118,3 +118,35 @@ class IntegrationError(AppError):
 
 class NodeAPIError(IntegrationError):
     code = "node_api_error"
+
+# =============================================================================
+# Agent
+# =============================================================================
+
+class AgentError(AIError):
+    code = "agent_error"
+
+
+class AgentStepLimitError(AgentError):
+    code = "agent_step_limit"
+
+
+class ToolInputError(AgentError):
+    """
+    A tool rejected its input. The message is sent back to the model
+    so it can correct itself; it never reaches the API caller.
+    """
+
+    code = "tool_invalid_input"
+
+
+class WorkspaceAccessError(AppError):
+    code = "workspace_access_denied"
+
+
+class ProposalNotFoundError(AppError):
+    code = "proposal_not_found"
+
+
+class ProposalStateError(AppError):
+    code = "proposal_invalid_state"

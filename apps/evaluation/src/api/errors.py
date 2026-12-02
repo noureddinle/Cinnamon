@@ -23,6 +23,9 @@ from src.core.exceptions import (
     LLMUnavailableError,
     SearchUnavailableError,
     TokenBudgetExceededError,
+    WorkspaceAccessError,
+    ProposalNotFoundError,
+    ProposalStateError
 )
 from src.schemas.api import (
     APIErrorResponse,
@@ -56,6 +59,14 @@ async def _handle_app_error(
 ) -> JSONResponse:
     if not isinstance(exc, AppError):
         raise TypeError("AppError handler received a different exception type.")
+    if isinstance(exc, WorkspaceAccessError):
+        return status.HTTP_403_FORBIDDEN
+
+    if isinstance(exc, ProposalNotFoundError):
+        return status.HTTP_404_NOT_FOUND
+
+    if isinstance(exc, ProposalStateError):
+        return status.HTTP_409_CONFLICT
     status_code = _status_for_error(exc)
 
     if status_code >= 500:

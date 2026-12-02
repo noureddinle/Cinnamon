@@ -267,6 +267,18 @@ class Settings(BaseSettings):
         le=8_192,
     )
 
+    # Maximum model turns per run. Each turn may call one tool.
+    agent_max_steps: int = Field(default=6, ge=1, le=12)
+
+    agent_max_tokens: int = Field(default=1_024, ge=128, le=4_096)
+
+    agent_temperature: float = Field(default=0.1, ge=0, le=1)
+
+    # Tool results longer than this are cut before they reach the model.
+    agent_tool_result_chars: int = Field(default=12_000, ge=1_000, le=50_000)
+
+    agent_proposal_ttl_hours: int = Field(default=72, ge=1, le=720)
+
     # =========================================================================
     # Jobs / Pub/Sub
     # =========================================================================
