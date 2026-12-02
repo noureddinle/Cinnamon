@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import SecretStr
 
-from apps.evaluation.src.api.authentication import authenticate_internal_request
+from src.api.authentication import authenticate_internal_request
 from src.core.config import settings
 
 

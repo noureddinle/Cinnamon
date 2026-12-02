@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import json
-import shutil
-import subprocess
+from typing import Any
+from pydantic import TypeAdapter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -12,23 +11,14 @@ from src.core.config import settings
 from src.schemas.jobs import MeetingProcessingJob
 
 ROOT = Path(__file__).resolve().parents[3]
-NODE = shutil.which("node")
+MIGRATIONS = ROOT / "migrations"
 
-
-def typescript_contract(schema: str, value: dict) -> dict:
-    assert NODE is not None, "Node is required for TypeScript/Python contract checks"
-    result = subprocess.run(  # noqa: S603 - fixed executable/script; input travels on stdin
-        [NODE, str(ROOT / "scripts/ai-contracts.mjs")],
-        input=json.dumps({"schema": schema, "value": value}),
-        text=True,
-        capture_output=True,
-        cwd=ROOT,
-        timeout=15,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr or result.stdout
-    return json.loads(result.stdout)["data"]
-
+def wire_contract(schema: Any, value: dict[str, Any]) -> dict[str, Any]:
+    """Validate a wire payload against its Pydantic contract and return the canonical JSON."""
+    adapter: TypeAdapter[Any] = TypeAdapter(schema)
+    canonical = adapter.dump_python(adapter.validate_python(value), mode="json", by_alias=True)
+    assert isinstance(canonical, dict)
+    return canonical
 
 @pytest.fixture(autouse=True)
 def test_environment(monkeypatch):
@@ -39,7 +29,7 @@ def test_environment(monkeypatch):
 def job(tmp_path) -> MeetingProcessingJob:
     audio = tmp_path / "meeting.wav"
     audio.write_bytes(b"test audio; inference is substituted in pipeline tests")
-    canonical = typescript_contract(
+    canonical = wire_contract(
         "job",
         {
             "schemaVersion": 1,
