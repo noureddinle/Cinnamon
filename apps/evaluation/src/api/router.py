@@ -11,7 +11,7 @@ from src.api.analyze import (
 from src.api.answer import (
     router as rag_router,
 )
-from src.api.auth import (
+from apps.evaluation.src.api.authentication import (
     authenticate_internal_request,
 )
 from src.api.health import (

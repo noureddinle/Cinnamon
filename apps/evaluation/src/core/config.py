@@ -322,12 +322,29 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        hide_input_in_errors=True,
         extra="ignore",
     )
 
     # =========================================================================
     # Validation
     # =========================================================================
+
+    @field_validator("internal_api_key")
+    @classmethod
+    def validate_internal_api_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
+
+        secret = value.get_secret_value()
+
+        if len(secret) < 32 or any(not 33 <= ord(character) <= 126 for character in secret):
+            raise ValueError(
+                "internal_api_key must contain at least 32 printable ASCII characters "
+                "without whitespace."
+            )
+
+        return value
 
     @field_validator(
         "llm_base_url",
