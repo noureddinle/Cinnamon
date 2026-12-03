@@ -1,0 +1,84 @@
+#!/bin/bash
+# Runs on every boot: writes compose + env files, then starts the containers.
+set -euo pipefail
+
+DIR=/opt/meeting-ai
+METADATA=http://metadata.google.internal/computeMetadata/v1/instance/attributes
+
+meta() {
+  curl -sf -H "Metadata-Flavor: Google" "$METADATA/$1"
+}
+
+secret() {
+  gcloud secrets versions access latest --project "${project_id}" --secret "$1"
+}
+
+# 1. GPU driver (installed by the image on first boot)
+until nvidia-smi >/dev/null 2>&1; do
+  echo "Waiting for the NVIDIA driver..."
+  sleep 15
+done
+
+# worker on the last GPU, speech on the one before it
+GPUS="$(nvidia-smi -L | wc -l)"
+WORKER_GPU_ID=$((GPUS - 1))
+SPEECH_GPU_ID=$((GPUS > 1 ? GPUS - 2 : 0))
+
+# 2. Docker Compose + registry login
+if ! docker compose version >/dev/null 2>&1; then
+  apt-get update
+  apt-get install -y docker-compose-plugin
+fi
+
+gcloud auth configure-docker "${registry_host}" --quiet
+
+# 3. Files
+mkdir -p "$DIR"
+cd "$DIR"
+umask 077
+
+meta vllm-compose > vllm.yml
+meta speech-compose > speech.yml
+meta worker-compose > worker.yml
+
+SPEECH_IMAGE="$(meta speech-image || true)"
+WORKER_IMAGE="$(meta worker-image || true)"
+HUGGINGFACE_TOKEN="$(secret ${secrets.huggingface})"
+
+cat > .env <<EOF
+VLLM_IMAGE=${vllm.image}
+LLM_MODEL=${vllm.model}
+VLLM_TENSOR_PARALLEL_SIZE=${vllm.gpus}
+VLLM_GPU_MEMORY_UTILIZATION=${vllm.memory}
+VLLM_MAX_MODEL_LEN=${vllm.context}
+VLLM_TOOL_CALL_PARSER=${vllm.parser}
+HUGGINGFACE_TOKEN=$HUGGINGFACE_TOKEN
+SPEECH_IMAGE=$SPEECH_IMAGE
+WORKER_IMAGE=$WORKER_IMAGE
+SPEECH_GPU_ID=$SPEECH_GPU_ID
+WORKER_GPU_ID=$WORKER_GPU_ID
+EOF
+
+cat > .env.app <<EOF
+VECTOR_DATABASE_URL=$(secret ${secrets.database_url})
+INTERNAL_API_KEY=$(secret ${secrets.internal_key})
+REALTIME_TOKEN_SECRET=$(secret ${secrets.realtime_secret})
+HUGGINGFACE_TOKEN=$HUGGINGFACE_TOKEN
+%{ for key, value in env ~}
+${key}=${value}
+%{ endfor ~}
+EOF
+
+# 4. Start
+FILES="-f vllm.yml"
+
+if [ -n "$SPEECH_IMAGE" ]; then
+  FILES="$FILES -f speech.yml"
+fi
+
+if [ -n "$WORKER_IMAGE" ]; then
+  FILES="$FILES -f worker.yml"
+fi
+
+docker compose -p meeting-ai $FILES pull
+docker compose -p meeting-ai $FILES up -d --no-build --remove-orphans

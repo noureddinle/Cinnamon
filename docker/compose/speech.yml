@@ -1,0 +1,29 @@
+name: meeting-ai
+
+services:
+  speech:
+    image: ${SPEECH_IMAGE:-meeting-ai-speech:local}
+    build:
+      context: ../..
+      dockerfile: docker/speech/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.app
+    environment:
+      WHISPER_DEVICE: cuda
+      WHISPER_COMPUTE_TYPE: float16
+      SPEAKER_DEVICE: cuda
+    ports:
+      - "8090:8090"
+    volumes:
+      - speech-models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${SPEECH_GPU_ID:-0}"]
+              capabilities: [gpu]
+
+volumes:
+  speech-models:

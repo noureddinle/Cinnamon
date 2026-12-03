@@ -1,0 +1,25 @@
+name: meeting-ai
+
+services:
+  api:
+    image: ${API_IMAGE:-meeting-ai-api:local}
+    build:
+      context: ../..
+      dockerfile: docker/api/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.app
+    environment:
+      SPEECH_URL: http://speech:8090
+      EMBEDDING_DEVICE: cpu
+    ports:
+      - "8080:8080"
+    volumes:
+      - api-models:/models
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+        required: false
+
+volumes:
+  api-models:

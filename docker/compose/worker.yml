@@ -1,0 +1,33 @@
+name: meeting-ai
+
+services:
+  worker:
+    image: ${WORKER_IMAGE:-meeting-ai-worker:local}
+    build:
+      context: ../..
+      dockerfile: docker/worker/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.app
+    environment:
+      LLM_BASE_URL: http://vllm:8100/v1
+      WHISPER_DEVICE: cuda
+      WHISPER_COMPUTE_TYPE: float16
+      SPEAKER_DEVICE: cuda
+      EMBEDDING_DEVICE: cuda
+    volumes:
+      - worker-models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${WORKER_GPU_ID:-0}"]
+              capabilities: [gpu]
+    depends_on:
+      vllm:
+        condition: service_healthy
+        required: false
+
+volumes:
+  worker-models:
