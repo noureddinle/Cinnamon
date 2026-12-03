@@ -48,4 +48,4 @@ RUN mkdir -p /models && chown app:app /models
 
 USER app
 
-CMD ["python", "-m", "src.jobs.consume"]
+CMD ["python", "-m", "src.jobs.worker"]
