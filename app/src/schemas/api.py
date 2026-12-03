@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.src.schemas.common import BaseSchema
+from src.schemas.common import BaseSchema
 
 
 class APIErrorResponse(BaseSchema):

@@ -1,5 +1,5 @@
 [project]
-name = "meeting-ai"
+name = "cinnamon"
 version = "0.1.0"
 description = "AI platform for real-time meeting transcription, understanding, search, and note generation."
 requires-python = ">=3.12,<3.13"
@@ -51,6 +51,18 @@ dependencies = [
     "asyncpg>=0.30,<1.0",
     "pgvector>=0.4,<1.0",
     "PyJWT>=2.10,<3.0",
+
+    # -------------------------------------------------------------------------
+    # Agent (imported by the API at startup)
+    # -------------------------------------------------------------------------
+    "langchain>=1.0,<2.0",
+    "langchain-openai>=1.0,<2.0",
+    "langgraph>=1.0,<2.0",
+
+    # -------------------------------------------------------------------------
+    # Realtime relay from the API to the speech service
+    # -------------------------------------------------------------------------
+    "websockets>=15,<18",
 ]
 
 
@@ -136,9 +148,6 @@ redis = [
 # -----------------------------------------------------------------------------
 # Google Cloud Platform
 #
-# Pub/Sub:
-#   Node <-> Python asynchronous workloads
-#
 # Storage:
 #   temporary meeting/audio objects
 #
@@ -149,7 +158,6 @@ redis = [
 #   structured Cloud Logging integration
 # -----------------------------------------------------------------------------
 gcp = [
-    "google-cloud-pubsub",
     "google-cloud-storage",
     "google-cloud-secret-manager",
     "google-cloud-logging",
@@ -408,6 +416,10 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 
 minversion = "8.0"
+
+pythonpath = [
+    ".",
+]
 
 testpaths = [
     "tests",

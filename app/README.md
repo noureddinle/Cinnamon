@@ -1,28 +1,25 @@
-# Meeting AI service
+# Cinnamon service
 
 Python 3.12 service for transcription, diarization, meeting analysis, embeddings,
-and retrieval, with a Pub/Sub batch worker. Model imports and model loading are
+and retrieval, with a PostgreSQL-queue batch worker. Model imports and model loading are
 lazy: importing `src.main` does not load weights, initialize GPU libraries, or
-connect to PostgreSQL, GCS, Pub/Sub, or vLLM.
+connect to PostgreSQL, GCS, or vLLM.
 
 ## Install and check
 
-From the repository root:
+From this directory:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm check:all
+uv sync --locked --group test
+uv run ruff check src tests
+uv run mypy
+uv run pytest
 ```
 
 `uv` must be installed. The committed `uv.lock` covers service dependencies,
-optional features, and development tools. The checks install only the base
+optional features, and development tools. These checks install only the base
 service and development/test groups, so no model packages or weights are needed.
-`pnpm check:all` builds and checks TypeScript first, then runs Ruff, strict mypy
-over the Python service source, and the Python tests without database integration.
-
-For Python-only work, `pnpm check:python` builds the shared contracts and runs
-the Python checks. Cross-language tests execute the actual built TypeScript
-schemas, so those packages must be built before invoking pytest directly.
+Tests that need PostgreSQL are skipped unless `CINNAMON_TEST_DATABASE_URL` is set.
 
 To check only startup imports from this directory:
 
@@ -32,11 +29,12 @@ uv run --locked --no-default-groups python -c "import src.main; print('Import OK
 
 ## Run HTTP
 
-Apply the [SQL migrations](../../packages/db/migrations/README.md) to a local
-PostgreSQL database with pgvector. Copy `.env.example` to `.env` and set
-`VECTOR_DATABASE_URL`. Then run from this directory:
+Copy `.env.example` to `.env` and set `VECTOR_DATABASE_URL` to a local
+PostgreSQL database with pgvector. Apply the
+[SQL migrations](../migrations/README.md), then start the API, from this directory:
 
 ```bash
+uv run --locked --no-default-groups python -m src.migrate
 uv run --locked --no-default-groups uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -46,10 +44,23 @@ HTTP 503 when either dependency is unhealthy. Model feature routes require the
 corresponding extras and model access; missing model dependencies return a
 configuration error rather than breaking application imports.
 
-`MEETING_AI_DEBUG` controls service debug mode. Unrelated host `DEBUG` values are
+`CINNAMON_DEBUG` controls service debug mode. Unrelated host `DEBUG` values are
 ignored. Internal HTTP routes require `X-Internal-API-Key` when `INTERNAL_API_KEY`
 is configured. Development/test allow an absent key; staging refuses requests
 without configured authentication, and production settings require a key.
+
+## Speech service
+
+Speech models run in the speech service (`src.speech:app`, port 8090 on the GPU
+VM): `/v1/stt/transcribe`, `/v1/speakers/detect`, and the realtime WebSocket.
+When the API has `SPEECH_URL` set, it forwards those HTTP requests unchanged and
+relays realtime sessions after checking the token; the speech service checks the
+token and `X-Internal-API-Key` again. Without `SPEECH_URL`, the API runs the
+speech models in-process, which needs the `asr` and `speakers` extras.
+
+```bash
+uv run --locked --no-sync uvicorn src.speech:app --host 127.0.0.1 --port 8090
+```
 
 ## Enable inference and the worker
 
@@ -66,28 +77,31 @@ required model licenses and configure `HUGGINGFACE_TOKEN` before accessing gated
 models. For CPU transcription, set `WHISPER_DEVICE=cpu` and
 `WHISPER_COMPUTE_TYPE=int8`.
 
-Set `GCP_PROJECT_ID`, `PUBSUB_JOBS_SUBSCRIPTION`, `PUBSUB_RESULTS_TOPIC`, and
-`JOBS_RESULT_BUCKET`, with suitable Google application credentials. The worker
-uses `JOBS_DATABASE_URL` when set, otherwise `VECTOR_DATABASE_URL`.
+Set `GCP_PROJECT_ID` and `JOBS_RESULT_BUCKET`, with suitable Google application
+credentials. The worker uses `JOBS_DATABASE_URL` when set, otherwise
+`VECTOR_DATABASE_URL`.
 
 ```bash
-uv run --locked --no-sync python -m src.jobs.consume
+uv run --locked --no-sync python -m src.jobs.worker
 ```
 
-The worker initializes both job-state and vector pools, uses
-`ai_job_executions`, renews an attempt-specific lease, and records the completed
-result URI. An expired/replaced attempt cannot renew or complete the job. Loss
-of the lease cancels the processing coroutine. Completion publication happens
-before the database completion update, so consumers must deduplicate by `jobId`.
-Terminal input failures are published and acknowledged; transient failures are
-made retryable and negatively acknowledged.
+`ai_job_executions` is the job queue. Producers insert jobs with
+`src.jobs.queue.enqueue_job` inside their own transaction. The worker wakes on
+`NOTIFY ai_jobs` and polls every `JOBS_POLL_SECONDS`, claims jobs with
+`FOR UPDATE SKIP LOCKED`, and renews an attempt-specific lease. An expired or
+replaced attempt cannot renew or complete the job, and loss of the lease cancels
+processing. Transient failures are re-queued with exponential backoff until
+`max_attempts`; other failures mark the job `failed`. Completed and failed jobs
+send `NOTIFY ai_job_results` with the job, workspace, and meeting IDs. On
+shutdown, running jobs get `JOBS_SHUTDOWN_SECONDS` and are then released without
+counting the attempt.
 
 Full transcript and analysis results are stored in gzip-compressed artifacts,
 with separate paths for each job attempt. Vectors are persisted in PostgreSQL.
 Development/test can use `JOBS_RESULT_DIRECTORY` for atomic local artifacts;
-the Pub/Sub worker requires a GCS result bucket. The product Node API and result
-consumer remain scaffolds: populating the product transcript/analysis tables
-from completion events is a separate implementation.
+the worker otherwise requires a GCS result bucket. Enqueuing jobs and populating
+the product transcript/analysis tables from completed jobs belong to the product
+API, which is not part of this repository.
 
 ## Wire contracts and realtime audio
 
@@ -104,7 +118,7 @@ the validated responses are serialized as camelCase at product boundaries.
 
 WebSocket clients connect to `/ws/transcription/{sessionId}?token=...`. Tokens
 use HS256 with `REALTIME_TOKEN_SECRET` (at least 32 random characters), issuer
-`software-api`, audience `meeting-ai:transcription`, and required `sub`, `iat`,
+`cinnamon-api`, audience `cinnamon:transcription`, and required `sub`, `iat`,
 `exp`, `workspaceId`, and `meetingId` claims. `sub` must match the session ID.
 The product API must authorize meeting/workspace access before issuing tokens;
 `src.websocket.auth.create_realtime_token` implements the signing format. No
@@ -117,7 +131,7 @@ time offsets; stop flushes remaining audio. This is windowed Whisper inference.
 
 ## Disposable PostgreSQL integration verification
 
-The integration tests create their own randomly named `evaluation_check_*`
+The integration tests create their own randomly named `cinnamon_check_*` and `cinnamon_queue_*`
 databases, apply all SQL files, and remove those databases afterward. They do
 not migrate or truncate tables in the supplied administration database. The
 test database user needs permission to create and drop databases.
@@ -125,26 +139,26 @@ test database user needs permission to create and drop databases.
 One local setup uses the [pgvector image](https://github.com/pgvector/pgvector#docker):
 
 ```bash
-docker run --detach --rm --name software-evaluation-test-db \
-  -e POSTGRES_USER=evaluation_test \
+docker run --detach --rm --name cinnamon-test-db \
+  -e POSTGRES_USER=cinnamon_test \
   -e POSTGRES_PASSWORD=disposable_test_password \
-  -e POSTGRES_DB=evaluation_test \
+  -e POSTGRES_DB=cinnamon_test \
   -p 127.0.0.1:55439:5432 pgvector/pgvector:0.8.7-pg16
 
-docker exec software-evaluation-test-db pg_isready -U evaluation_test
+docker exec cinnamon-test-db pg_isready -U cinnamon_test
 
-EVALUATION_TEST_DATABASE_URL=postgresql://evaluation_test:disposable_test_password@127.0.0.1:55439/evaluation_test \
-  pnpm test:python:integration
+CINNAMON_TEST_DATABASE_URL=postgresql://cinnamon_test:disposable_test_password@127.0.0.1:55439/cinnamon_test \
+  uv run pytest
 
-docker stop software-evaluation-test-db
+docker stop cinnamon-test-db
 ```
 
-Run the pnpm command from the repository root after building the TypeScript
-contracts. The example password is for this disposable container only. No
-volume is mounted, and stopping the container removes its test data.
+Run `uv run pytest` from this directory. The example password is for this
+disposable container only. No volume is mounted, and stopping the container
+removes its test data.
 
 The complete pipeline check uses real migrations, job claims, vector writes,
-similarity retrieval, local artifact persistence, and redelivery handling.
-Inference outputs and result publication are controlled substitutes. It does
-not establish real audio accuracy, GPU readiness, GCS/Pub/Sub delivery, or
+similarity retrieval, local artifact persistence, and no reprocessing of
+completed jobs. Inference outputs are controlled substitutes. It does not
+establish real audio accuracy, GPU readiness, GCS delivery, or
 deployed acceptance; those require a separately configured live environment.

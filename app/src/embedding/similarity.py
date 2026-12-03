@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from app.src.schemas.embedding import (
+from src.schemas.embedding import (
     DocumentEmbedding,
     SimilarityResult,
 )

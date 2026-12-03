@@ -22,9 +22,9 @@ class Settings(BaseSettings):
 
     environment: Environment = "development"
 
-    debug: bool = Field(default=False, validation_alias="MEETING_AI_DEBUG")
+    debug: bool = Field(default=False, validation_alias="CINNAMON_DEBUG")
 
-    service_name: str = "meeting-ai"
+    service_name: str = "cinnamon"
 
     host: str = "0.0.0.0"  # noqa: S104 - service must listen on the container interface
 
@@ -121,6 +121,20 @@ class Settings(BaseSettings):
     )
 
     # =========================================================================
+    # Speech service
+    # =========================================================================
+
+    # Set on the API: speech requests are forwarded to this service (the GPU
+    # VM). Unset: speech models run in this process.
+    speech_url: str | None = None
+
+    speech_timeout_seconds: float = Field(
+        default=300,
+        gt=0,
+        le=3_600,
+    )
+
+    # =========================================================================
     # Search
     # =========================================================================
 
@@ -147,6 +161,9 @@ class Settings(BaseSettings):
     node_api_url: str = "http://localhost:3000"
 
     internal_api_key: SecretStr | None = None
+
+    # HS256 secret for realtime WebSocket tokens (at least 32 characters).
+    realtime_token_secret: SecretStr | None = None
 
     # =========================================================================
     # GCP
@@ -218,7 +235,7 @@ class Settings(BaseSettings):
     # =========================================================================
 
     vector_database_url: SecretStr = SecretStr(
-        "postgresql://postgres:postgres@localhost:5432/meeting_ai"
+        "postgresql://postgres:postgres@localhost:5432/cinnamon"
     )
 
     vector_pool_min_size: int = Field(
@@ -283,6 +300,9 @@ class Settings(BaseSettings):
     # Jobs (PostgreSQL queue)
     # =========================================================================
 
+    # Defaults to vector_database_url when unset.
+    jobs_database_url: SecretStr | None = None
+
     jobs_result_bucket: str | None = None
 
     jobs_result_directory: Path | None = None
@@ -339,6 +359,13 @@ class Settings(BaseSettings):
     )
 
     # =========================================================================
+    # Migrations
+    # =========================================================================
+
+    # Defaults to the repository's migrations/ directory.
+    migrations_dir: Path | None = None
+
+    # =========================================================================
     # Pydantic Settings
     # =========================================================================
 
@@ -373,14 +400,15 @@ class Settings(BaseSettings):
     @field_validator(
         "llm_base_url",
         "node_api_url",
+        "speech_url",
         mode="before",
     )
     @classmethod
     def remove_trailing_slash(
         cls,
-        value: str,
-    ) -> str:
-        return value.rstrip("/")
+        value: str | None,
+    ) -> str | None:
+        return value.rstrip("/") if isinstance(value, str) else value
 
     @model_validator(mode="after")
     def validate_llm_budget(self) -> Settings:
@@ -417,7 +445,9 @@ class Settings(BaseSettings):
         self,
     ) -> Settings:
         if self.jobs_lease_refresh_seconds * 2 > self.jobs_lease_seconds:
-            raise ValueError("jobs_lease_seconds must be at least twice jobs_lease_refresh_seconds.")
+            raise ValueError(
+                "jobs_lease_seconds must be at least twice jobs_lease_refresh_seconds."
+            )
 
         return self
 

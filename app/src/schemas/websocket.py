@@ -4,8 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from app.src.schemas.common import BaseSchema
-from app.src.schemas.transcription import LiveTranscriptionChunk
+from src.schemas.common import BaseSchema
+from src.schemas.transcription import LiveTranscriptionChunk
 
 
 class StartTranscriptionMessage(BaseSchema):

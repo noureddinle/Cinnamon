@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.src.schemas.speaker import (
+from src.schemas.speaker import (
     SpeakerTurn,
 )
 

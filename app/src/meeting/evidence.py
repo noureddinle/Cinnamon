@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.src.core.exceptions import (
+from src.core.exceptions import (
     LLMResponseError,
 )
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from app.src.schemas.common import BaseSchema
+from src.schemas.common import BaseSchema
 
 
 class TranscriptionRequest(BaseSchema):

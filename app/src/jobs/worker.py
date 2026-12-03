@@ -21,10 +21,10 @@ from uuid import UUID
 from src.core.config import settings
 from src.core.exceptions import ConfigurationError
 from src.inference.vllm.client import vllm_client
-from app.src.jobs.failure import is_retryable_job_failure, job_error_code
-from app.src.jobs.result import store_job_result
-from app.src.jobs.process import process_meeting_job
+from src.jobs.failure import is_retryable_job_failure, job_error_code
+from src.jobs.process import process_meeting_job
 from src.jobs.queue import ClaimedJob, JobLeaseLostError, job_queue, retry_delay_seconds
+from src.jobs.result import store_job_result
 from src.vector.connection import vector_database
 
 logger = logging.getLogger(__name__)

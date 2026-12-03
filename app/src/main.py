@@ -2,22 +2,25 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from app.src.api.errors import (
+from src.api.errors import (
     register_exception_handlers,
 )
-from app.src.api.lifespan import (
+from src.api.lifespan import (
     manage_lifespan,
 )
-from app.src.api.router import (
+from src.api.router import (
     api_router,
 )
-from app.src.core.config import settings
-from app.src.websocket.endpoint import (
+from src.core.config import settings
+from src.websocket.endpoint import (
     router as websocket_router,
+)
+from src.websocket.relay import (
+    router as relay_router,
 )
 
 app = FastAPI(
-    title="Meeting Engine",
+    title="Cinnamon",
     version="1.0.0",
     debug=settings.debug,
     lifespan=manage_lifespan,
@@ -32,4 +35,5 @@ register_exception_handlers(app)
 app.include_router(api_router)
 
 
-app.include_router(websocket_router)
+# With a speech service, realtime transcription is relayed to it.
+app.include_router(relay_router if settings.speech_url else websocket_router)

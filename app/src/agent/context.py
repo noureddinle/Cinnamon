@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from app.src.agent.schemas import AgentProposal
-from app.src.core.exceptions import ToolInputError
+from src.agent.schemas import AgentProposal
+from src.core.exceptions import ToolInputError
 
 
 @dataclass(slots=True)

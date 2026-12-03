@@ -2,7 +2,7 @@
 # Runs on every boot: writes compose + env files, then starts the containers.
 set -euo pipefail
 
-DIR=/opt/meeting-ai
+DIR=/opt/cinnamon
 METADATA=http://metadata.google.internal/computeMetadata/v1/instance/attributes
 
 meta() {
@@ -80,5 +80,5 @@ if [ -n "$WORKER_IMAGE" ]; then
   FILES="$FILES -f worker.yml"
 fi
 
-docker compose -p meeting-ai $FILES pull
-docker compose -p meeting-ai $FILES up -d --no-build --remove-orphans
+docker compose -p cinnamon $FILES pull
+docker compose -p cinnamon $FILES up -d --no-build --remove-orphans

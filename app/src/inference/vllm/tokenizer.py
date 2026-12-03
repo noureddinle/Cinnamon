@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-from app.src.core.config import settings
-from app.src.core.exceptions import ConfigurationError
-from app.src.schemas.llm import ChatMessage
+from src.core.config import settings
+from src.core.exceptions import ConfigurationError
+from src.schemas.llm import ChatMessage
 
 
 @lru_cache(maxsize=1)

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     AudioTooLargeError,
     InvalidAudioError,
 )

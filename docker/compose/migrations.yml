@@ -1,8 +1,8 @@
-name: meeting-ai
+name: cinnamon
 
 services:
   migrations:
-    image: ${MIGRATIONS_IMAGE:-meeting-ai-migrations:local}
+    image: ${MIGRATIONS_IMAGE:-cinnamon-migrations:local}
     build:
       context: ../..
       dockerfile: docker/migrations/Dockerfile

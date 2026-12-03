@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.src.core.exceptions import LLMResponseError
-from src.inferance.vllm.tools import (
+from src.core.exceptions import LLMResponseError
+from src.inference.vllm.tools import (
     parse_tool_calls,
 )
-from app.src.schemas.common import TokenUsage
-from app.src.schemas.llm import LLMResponse
+from src.schemas.common import TokenUsage
+from src.schemas.llm import LLMResponse
 
 
 def parse_chat_response(

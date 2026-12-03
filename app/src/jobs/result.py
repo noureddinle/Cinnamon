@@ -6,12 +6,12 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     ConfigurationError,
     IntegrationError,
 )
-from app.src.schemas.jobs import (
+from src.schemas.jobs import (
     MeetingProcessingArtifact,
 )
 

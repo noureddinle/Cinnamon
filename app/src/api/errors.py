@@ -13,7 +13,7 @@ from starlette.exceptions import (
     HTTPException as StarletteHTTPException,
 )
 
-from app.src.core.exceptions import (
+from src.core.exceptions import (
     AIError,
     AppError,
     AudioTooLargeError,
@@ -21,13 +21,14 @@ from app.src.core.exceptions import (
     InvalidAudioError,
     LLMTimeoutError,
     LLMUnavailableError,
+    ProposalNotFoundError,
+    ProposalStateError,
     SearchUnavailableError,
+    SpeechUnavailableError,
     TokenBudgetExceededError,
     WorkspaceAccessError,
-    ProposalNotFoundError,
-    ProposalStateError
 )
-from app.src.schemas.api import (
+from src.schemas.api import (
     APIErrorResponse,
 )
 
@@ -59,14 +60,6 @@ async def _handle_app_error(
 ) -> JSONResponse:
     if not isinstance(exc, AppError):
         raise TypeError("AppError handler received a different exception type.")
-    if isinstance(exc, WorkspaceAccessError):
-        return status.HTTP_403_FORBIDDEN
-
-    if isinstance(exc, ProposalNotFoundError):
-        return status.HTTP_404_NOT_FOUND
-
-    if isinstance(exc, ProposalStateError):
-        return status.HTTP_409_CONFLICT
     status_code = _status_for_error(exc)
 
     if status_code >= 500:
@@ -163,6 +156,15 @@ async def _handle_http_error(
 def _status_for_error(
     exc: AppError,
 ) -> int:
+    if isinstance(exc, WorkspaceAccessError):
+        return status.HTTP_403_FORBIDDEN
+
+    if isinstance(exc, ProposalNotFoundError):
+        return status.HTTP_404_NOT_FOUND
+
+    if isinstance(exc, ProposalStateError):
+        return status.HTTP_409_CONFLICT
+
     if isinstance(
         exc,
         InvalidAudioError,
@@ -192,6 +194,7 @@ def _status_for_error(
         (
             LLMUnavailableError,
             SearchUnavailableError,
+            SpeechUnavailableError,
         ),
     ):
         return status.HTTP_503_SERVICE_UNAVAILABLE

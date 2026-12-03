@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from app.src.core.exceptions import InvalidAudioError
+from src.core.exceptions import InvalidAudioError
 
 _LANGUAGE_PATTERN = re.compile(r"^[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2,4})?$")
 

@@ -7,8 +7,8 @@ from contextlib import asynccontextmanager
 import asyncpg
 from pgvector.asyncpg import register_vector
 
-from app.src.core.config import settings
-from app.src.core.exceptions import ConfigurationError
+from src.core.config import settings
+from src.core.exceptions import ConfigurationError
 
 
 async def _initialize_connection(

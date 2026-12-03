@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.src.meeting.analyze import (
+from src.meeting.analyze import (
     analyze_meeting as run_meeting_analysis,
 )
-from app.src.meeting.enhance import (
+from src.meeting.enhance import (
     enhance_meeting_notes,
 )
-from app.src.schemas.meeting import (
+from src.schemas.meeting import (
     EnhancedNotes,
     EnhanceNotesRequest,
     MeetingAnalysisRequest,

@@ -1,7 +1,7 @@
 locals {
-  name       = "meeting-ai"
+  name       = "cinnamon"
   gpu_region = join("-", slice(split("-", var.gpu_zone), 0, 2))
-  compose    = "${path.root}/../../../../docker/compose"
+  compose    = "${path.root}/../../../docker/compose"
 
   labels = {
     app         = local.name
@@ -73,10 +73,10 @@ module "accounts" {
   prefix     = local.name
 
   accounts = {
-    api        = "Meeting AI api (Cloud Run)"
-    gpu        = "Meeting AI GPU VM (vllm, speech, worker)"
-    migrations = "Meeting AI migrations (Cloud Run job)"
-    deploy     = "Meeting AI deploy (Cloud Build)"
+    api        = "Cinnamon api (Cloud Run)"
+    gpu        = "Cinnamon GPU VM (vllm, speech, worker)"
+    migrations = "Cinnamon migrations (Cloud Run job)"
+    deploy     = "Cinnamon deploy (Cloud Build)"
   }
 
   roles = {
@@ -87,6 +87,9 @@ module "accounts" {
       "roles/run.developer",
       "roles/artifactregistry.writer",
       "roles/compute.instanceAdmin.v1",
+      # deploy-gpu SSHes to the VM through IAP with OS Login.
+      "roles/iap.tunnelResourceAccessor",
+      "roles/compute.osAdminLogin",
       "roles/logging.logWriter",
     ]
   }
@@ -126,8 +129,8 @@ module "database" {
   network_id          = module.network.sql_network_id
   tier                = var.db_tier
   deletion_protection = var.db_deletion_protection
-  database            = "meeting_ai"
-  user                = "meeting_ai"
+  database            = "cinnamon"
+  user                = "cinnamon"
   password            = random_password.database.result
   labels              = local.labels
 }
@@ -198,11 +201,11 @@ module "storage" {
   }
 
   access = {
-    audio-api      = { bucket = "audio", role = "roles/storage.objectAdmin", member = module.accounts.members["api"] }
-    audio-gpu      = { bucket = "audio", role = "roles/storage.objectViewer", member = module.accounts.members["gpu"] }
-    results-gpu    = { bucket = "results", role = "roles/storage.objectAdmin", member = module.accounts.members["gpu"] }
-    results-api    = { bucket = "results", role = "roles/storage.objectViewer", member = module.accounts.members["api"] }
-    builds-deploy  = { bucket = "builds", role = "roles/storage.objectAdmin", member = module.accounts.members["deploy"] }
+    audio-api     = { bucket = "audio", role = "roles/storage.objectAdmin", member = module.accounts.members["api"] }
+    audio-gpu     = { bucket = "audio", role = "roles/storage.objectViewer", member = module.accounts.members["gpu"] }
+    results-gpu   = { bucket = "results", role = "roles/storage.objectAdmin", member = module.accounts.members["gpu"] }
+    results-api   = { bucket = "results", role = "roles/storage.objectViewer", member = module.accounts.members["api"] }
+    builds-deploy = { bucket = "builds", role = "roles/storage.objectAdmin", member = module.accounts.members["deploy"] }
   }
 
   depends_on = [module.apis]

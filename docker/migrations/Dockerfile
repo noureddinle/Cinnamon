@@ -11,7 +11,7 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-COPY apps/evaluation/pyproject.toml apps/evaluation/uv.lock ./
+COPY app/pyproject.toml app/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-default-groups --no-install-project
@@ -29,7 +29,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
 WORKDIR /app
 
 COPY --from=build /opt/venv /opt/venv
-COPY apps/evaluation/src ./src
+COPY app/src ./src
 COPY migrations ./migrations
 
 USER app

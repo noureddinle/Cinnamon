@@ -6,8 +6,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from src.inferance.vllm.client import vllm_client
-from app.src.vector.connection import vector_database
+from src.inference.vllm.client import vllm_client
+from src.vector.connection import vector_database
 
 logger = logging.getLogger(__name__)
 

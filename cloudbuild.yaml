@@ -1,10 +1,10 @@
 substitutions:
   _REGION: europe-west9
   _GPU_ZONE: europe-west4-a
-  _REGISTRY: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/meeting-ai
-  _API: meeting-ai-api
-  _MIGRATIONS: meeting-ai-migrations
-  _GPU: meeting-ai-gpu
+  _REGISTRY: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/cinnamon
+  _API: cinnamon-api
+  _MIGRATIONS: cinnamon-migrations
+  _GPU: cinnamon-gpu
   _TAG: manual
 
 options:

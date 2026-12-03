@@ -14,8 +14,8 @@ from urllib.parse import urlparse
 if TYPE_CHECKING:
     from google.cloud import storage
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     IntegrationError,
     InvalidAudioError,
 )

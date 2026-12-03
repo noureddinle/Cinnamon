@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from app.src.chunking.token import (
+from src.chunking.token import (
     count_tokens,
 )
-from app.src.schemas.chunking import ChunkUnit
+from src.schemas.chunking import ChunkUnit
 
 
 def format_chunk_text(

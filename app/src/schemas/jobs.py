@@ -7,12 +7,12 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.src.schemas.common import BaseSchema
-from app.src.schemas.meeting import (
+from src.schemas.common import BaseSchema
+from src.schemas.meeting import (
     MeetingAnalysisResponse,
     MeetingParticipant,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionResponse,
 )
 

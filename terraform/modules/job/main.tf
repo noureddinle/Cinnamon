@@ -1,4 +1,4 @@
-resource "google_cloud_run_job" "this" {
+resource "google_cloud_run_v2_job" "this" {
   project             = var.project_id
   name                = var.name
   location            = var.region

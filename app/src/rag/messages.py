@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from app.src.schemas.llm import (
+from src.schemas.llm import (
     ChatMessage,
     MessageRole,
 )
-from app.src.schemas.rag import RAGContext
+from src.schemas.rag import RAGContext
 
 _SYSTEM_PROMPT = """
 You are a meeting knowledge assistant.

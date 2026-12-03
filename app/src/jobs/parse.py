@@ -5,7 +5,7 @@ from pydantic import (
     ValidationError,
 )
 
-from app.src.schemas.jobs import (
+from src.schemas.jobs import (
     JobMessage,
     MeetingProcessingJob,
 )

@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from app.src.schemas.health import (
+from src.schemas.health import (
     DependencyHealth,
     ServiceStatus,
 )
-from app.src.vector.connection import (
+from src.vector.connection import (
     vector_database,
 )
 

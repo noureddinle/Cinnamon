@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from src.inferance.vllm.output import (
+from src.inference.vllm.output import (
     generate_structured,
 )
-from app.src.meeting.transcript import (
+from src.meeting.transcript import (
     format_meeting_evidence,
 )
-from app.src.schemas.llm import (
+from src.schemas.llm import (
     ChatMessage,
     MessageRole,
     StructuredLLMRequest,
 )
-from app.src.schemas.meeting import (
+from src.schemas.meeting import (
     MeetingAnalysisRequest,
     MeetingTitle,
 )

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.src.rag.answer import (
+from src.rag.answer import (
     answer_question,
 )
-from app.src.schemas.rag import (
+from src.schemas.rag import (
     RAGAnswerResponse,
     RAGQuestionRequest,
 )

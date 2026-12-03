@@ -16,8 +16,8 @@ __pycache__/
 .coverage.*
 htmlcov/
 coverage_html_report/
-apps/evaluation/artifacts/
-apps/evaluation/models/
+app/artifacts/
+app/models/
 
 # Local environment files; keep shareable examples
 .env*

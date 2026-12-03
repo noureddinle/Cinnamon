@@ -11,28 +11,29 @@ from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
-from app.src.agent.context import AgentContext
-from app.src.agent.prompt import build_system_prompt
-from app.src.agent.proposals import require_workspace_member
-from app.src.agent.schemas import AgentRunRequest, AgentRunResponse, AgentToolStep
-from app.src.agent.tools import AGENT_TOOLS
-from app.src.core.config import settings
-from app.src.core.exceptions import AgentStepLimitError, LLMResponseError, ToolInputError
-from app.src.schemas.common import TokenUsage
+from src.agent.context import AgentContext
+from src.agent.prompt import build_system_prompt
+from src.agent.proposals import require_workspace_member
+from src.agent.schemas import AgentRunRequest, AgentRunResponse, AgentToolStep
+from src.agent.tools import AGENT_TOOLS
+from src.core.config import settings
+from src.core.exceptions import AgentStepLimitError, LLMResponseError, ToolInputError
+from src.schemas.common import TokenUsage
 
 
 def build_chat_model() -> BaseChatModel:
-    api_key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else "EMPTY"
+    # vLLM ignores the key unless it was started with --api-key.
+    api_key = settings.llm_api_key or SecretStr("EMPTY")
 
     return ChatOpenAI(
-        model=settings.llm_model,
-        base_url=settings.llm_base_url,
-        api_key=api_key,
+        model_name=settings.llm_model,
+        openai_api_base=settings.llm_base_url,
+        openai_api_key=api_key,
         temperature=settings.agent_temperature,
         max_tokens=settings.agent_max_tokens,
-        timeout=settings.llm_timeout_seconds,
+        request_timeout=settings.llm_timeout_seconds,
     )
 
 

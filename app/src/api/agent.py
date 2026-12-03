@@ -5,13 +5,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query
 
-from app.src.agent.graph import run_agent
-from app.src.agent.proposals import (
+from src.agent.graph import run_agent
+from src.agent.proposals import (
     approve_proposal,
     get_proposal,
     reject_proposal,
 )
-from app.src.agent.schemas import (
+from src.agent.schemas import (
     AgentProposal,
     AgentRunRequest,
     AgentRunResponse,

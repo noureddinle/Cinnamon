@@ -6,13 +6,13 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app.src.core.exceptions import IntegrationError, InvalidAudioError
-from src.inferance.transcription import session
-from src.inferance.vllm import streaming
-from src.inferance.vllm.builder import build_chat_request
-from app.src.jobs import audio
-from app.src.jobs.failure import is_retryable_job_failure
-from app.src.schemas.llm import ChatMessage, LLMRequest, MessageRole, ToolCall
+from src.core.exceptions import IntegrationError, InvalidAudioError
+from src.inference.transcription import session
+from src.inference.vllm import streaming
+from src.inference.vllm.builder import build_chat_request
+from src.jobs import audio
+from src.jobs.failure import is_retryable_job_failure
+from src.schemas.llm import ChatMessage, LLMRequest, MessageRole, ToolCall
 
 
 def test_plain_and_tool_messages_serialize_for_vllm():

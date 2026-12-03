@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from src.inferance.vllm.client import vllm_client
-from app.src.schemas.health import (
+from src.inference.vllm.client import vllm_client
+from src.schemas.health import (
     DependencyHealth,
     ServiceStatus,
 )

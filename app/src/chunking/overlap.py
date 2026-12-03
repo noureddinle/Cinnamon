@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from app.src.chunking.format import (
+from src.chunking.format import (
     chunk_token_count,
 )
-from app.src.schemas.chunking import (
+from src.schemas.chunking import (
     ChunkingOptions,
     ChunkUnit,
 )

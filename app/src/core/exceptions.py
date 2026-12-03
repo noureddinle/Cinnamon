@@ -119,6 +119,10 @@ class IntegrationError(AppError):
 class NodeAPIError(IntegrationError):
     code = "node_api_error"
 
+
+class SpeechUnavailableError(IntegrationError):
+    code = "speech_unavailable"
+
 # =============================================================================
 # Agent
 # =============================================================================

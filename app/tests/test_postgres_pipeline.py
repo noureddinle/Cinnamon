@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
 from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
 
@@ -15,33 +14,33 @@ import httpx
 import numpy as np
 import pytest
 import pytest_asyncio
-from app.tests.conftest import ROOT, typescript_contract
+from conftest import MIGRATIONS, wire_contract
 from pydantic import SecretStr
 
-from app.src.chunking import token as chunk_token
-from app.src.core.config import settings
-from app.src.embedding import documents
-from src.inferance.transcription import transcriber
-from src.inferance.vllm import tokenizer
-from app.src.jobs import consume
-from app.src.jobs.execution import JobLeaseLostError, job_execution_store
-from app.src.schemas.jobs import JobClaimStatus, MeetingProcessingArtifact
-from app.src.schemas.vector import VectorSearchRequest
-from app.src.speaker import detect
-from app.src.vector.connection import vector_database
-from app.src.vector.search import search_chunks
+from src.chunking import token as chunk_token
+from src.core.config import settings
+from src.embedding import documents
+from src.inference.transcription import transcriber
+from src.inference.vllm import tokenizer
+from src.jobs import worker
+from src.jobs.queue import enqueue_job, job_queue
+from src.schemas.jobs import MeetingProcessingArtifact
+from src.schemas.vector import VectorSearchRequest
+from src.speaker import detect
+from src.vector.connection import vector_database
+from src.vector.search import search_chunks
 
 pytestmark = pytest.mark.integration
 
 
 @pytest_asyncio.fixture
 async def database(job, monkeypatch):
-    url = os.environ.get("EVALUATION_TEST_DATABASE_URL")
+    url = os.environ.get("CINNAMON_TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set EVALUATION_TEST_DATABASE_URL to enable disposable PostgreSQL tests")
+        pytest.skip("Set CINNAMON_TEST_DATABASE_URL to enable disposable PostgreSQL tests")
     # Create/drop only a database whose name is generated here. Existing tables
     # in the supplied administration database are never migrated or truncated.
-    name = "evaluation_check_" + uuid4().hex
+    name = "cinnamon_check_" + uuid4().hex
     admin = await asyncpg.connect(url)
     await admin.execute(f'CREATE DATABASE "{name}"')
     parsed = urlsplit(url)
@@ -49,7 +48,7 @@ async def database(job, monkeypatch):
     connection = None
     try:
         connection = await asyncpg.connect(dsn)
-        for migration in sorted((ROOT / "packages/db/migrations").glob("*.sql")):
+        for migration in sorted(MIGRATIONS.glob("*.sql")):
             await connection.execute(migration.read_text())
         user_id = uuid4()
         await connection.execute(
@@ -67,12 +66,12 @@ async def database(job, monkeypatch):
         )
         monkeypatch.setattr(settings, "vector_database_url", SecretStr(dsn))
         monkeypatch.setattr(settings, "jobs_database_url", SecretStr(dsn))
-        await job_execution_store.connect()
+        await job_queue.connect()
         await vector_database.connect()
         yield connection
     finally:
         await vector_database.close()
-        await job_execution_store.close()
+        await job_queue.close()
         if connection is not None:
             await connection.close()
         await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
@@ -158,7 +157,7 @@ async def models(monkeypatch):
     async with httpx.AsyncClient(
         transport=httpx.MockTransport(vllm), base_url="http://llm/v1/"
     ) as client:
-        monkeypatch.setattr(consume.vllm_client, "_client", client)
+        monkeypatch.setattr(worker.vllm_client, "_client", client)
         yield requests
     chunk_token.get_chunk_tokenizer.cache_clear()
 
@@ -167,30 +166,22 @@ async def models(monkeypatch):
 async def test_meeting_job_persists_vectors_artifact_and_completion(
     database, models, job, tmp_path, monkeypatch
 ):
-    events = []
-
-    async def publish(event):
-        events.append(typescript_contract("result", event.model_dump(mode="json")))
-        return "published1"
-
-    monkeypatch.setattr(consume, "publish_job_result", publish)
     monkeypatch.setattr(settings, "jobs_result_directory", tmp_path / "results")
-    message = SimpleNamespace(
-        data=job.model_dump_json().encode(), message_id="message1", ack=Mock(), nack=Mock()
-    )
-    await consume._handle_message(message)
-    message.ack.assert_called_once()
-    message.nack.assert_not_called()
+    assert await enqueue_job(database, job)
+
+    claimed = await job_queue.claim()
+    assert claimed is not None
+    await worker._run_job(claimed)
+
     row = await database.fetchrow("SELECT * FROM ai_job_executions WHERE job_id=$1", job.job_id)
     assert row["status"] == "completed"
-    assert row["result_uri"] == events[0]["resultUri"]
     path = Path(urlsplit(row["result_uri"]).path)
     payload = await asyncio.to_thread(path.read_bytes)
     artifact = MeetingProcessingArtifact.model_validate_json(gzip.decompress(payload))
     assert artifact.transcript.segments[0].speaker == "SPEAKER_00"
     assert artifact.analysis.summary.source_segment_ids == [0]
     assert artifact.analysis.action_items[0].task == "Ship release"
-    typescript_contract("artifact", artifact.model_dump(mode="json"))
+    wire_contract(MeetingProcessingArtifact, artifact.model_dump(mode="json"))
     assert sorted(models) == sorted(
         [
             "meeting_title",
@@ -212,34 +203,6 @@ async def test_meeting_job_persists_vectors_artifact_and_completion(
     )
     assert results.results[0].segment_ids == [0]
     assert results.results[0].score > 0.99
-    # A redelivery is acknowledged without running models or publishing again.
-    await consume._handle_message(message)
-    assert message.ack.call_count == 2
+    # A completed job is never claimed again, so models do not run twice.
+    assert await job_queue.claim() is None
     assert len(models) == 5
-    assert len(events) == 1
-
-
-@pytest.mark.asyncio
-async def test_expired_claim_cannot_finish_or_renew_after_reclaim(database, job):
-    first = await job_execution_store.claim(job=job, pubsub_message_id="message1")
-    assert first.status == JobClaimStatus.CLAIMED
-    busy = await job_execution_store.claim(job=job, pubsub_message_id="message2")
-    assert busy.status == JobClaimStatus.BUSY
-    await database.execute(
-        "UPDATE ai_job_executions SET lease_expires_at=NOW()-INTERVAL '1 second' WHERE job_id=$1",
-        job.job_id,
-    )
-    second = await job_execution_store.claim(job=job, pubsub_message_id="message2")
-    assert second.attempt == first.attempt + 1
-    assert not await job_execution_store.renew_lease(job.job_id, attempt=first.attempt)
-    with pytest.raises(JobLeaseLostError):
-        await job_execution_store.mark_completed(
-            job.job_id, attempt=first.attempt, result_uri="gs://old/result"
-        )
-    await job_execution_store.mark_completed(
-        job.job_id, attempt=second.attempt, result_uri="gs://new/result"
-    )
-    row = await database.fetchrow(
-        "SELECT status,result_uri FROM ai_job_executions WHERE job_id=$1", job.job_id
-    )
-    assert dict(row) == {"status": "completed", "result_uri": "gs://new/result"}

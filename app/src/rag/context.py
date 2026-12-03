@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from app.src.core.config import settings
-from src.inferance.vllm.tokenizer import (
+from src.core.config import settings
+from src.inference.vllm.tokenizer import (
     count_text_tokens,
     truncate_text,
 )
-from app.src.schemas.rag import (
+from src.schemas.rag import (
     RAGContext,
     RAGSource,
 )

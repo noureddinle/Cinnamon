@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     ConfigurationError,
 )
 

@@ -15,9 +15,9 @@ for path in pathlib.Path('src').rglob('*.py'):
     importlib.import_module('.'.join(parts))
 from src.core.config import settings
 from src.vector.connection import vector_database
-from src.jobs.job_execution import job_execution_store
+from src.jobs.queue import job_queue
 assert not vector_database.connected
-assert job_execution_store._pool is None
+assert job_queue._pool is None
 assert not settings.debug
 heavy = ('torch', 'transformers', 'faster_whisper', 'sentence_transformers',
          'pyannote', 'google.cloud')
@@ -27,7 +27,7 @@ for name in heavy:
     result = subprocess.run(  # noqa: S603 - fixed interpreter and source code
         [sys.executable, "-c", code],
         cwd=Path(__file__).resolve().parents[1],
-        env={**os.environ, "DEBUG": "release", "MEETING_AI_DEBUG": "false"},
+        env={**os.environ, "DEBUG": "release", "CINNAMON_DEBUG": "false"},
         capture_output=True,
         text=True,
         timeout=20,

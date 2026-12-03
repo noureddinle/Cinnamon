@@ -1,4 +1,4 @@
-name: meeting-ai
+name: cinnamon
 
 services:
   vllm:

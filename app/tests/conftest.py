@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from typing import Any
-from pydantic import TypeAdapter
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
+from pydantic import TypeAdapter
 
-from app.src.core.config import settings
-from app.src.schemas.jobs import MeetingProcessingJob
+from src.core.config import settings
+from src.schemas.jobs import MeetingProcessingJob
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / "migrations"
 
 def wire_contract(schema: Any, value: dict[str, Any]) -> dict[str, Any]:
@@ -30,7 +30,7 @@ def job(tmp_path) -> MeetingProcessingJob:
     audio = tmp_path / "meeting.wav"
     audio.write_bytes(b"test audio; inference is substituted in pipeline tests")
     canonical = wire_contract(
-        "job",
+        MeetingProcessingJob,
         {
             "schemaVersion": 1,
             "type": "meeting.process",

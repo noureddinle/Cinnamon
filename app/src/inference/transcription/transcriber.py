@@ -7,20 +7,20 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from faster_whisper.transcribe import Segment
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     TranscriptionError,
 )
-from src.inferance.transcription.audio import (
+from src.inference.transcription.audio import (
     validate_audio_file,
 )
-from src.inferance.transcription.lang import (
+from src.inference.transcription.lang import (
     normalize_language,
 )
-from src.inferance.transcription.model import (
+from src.inference.transcription.model import (
     get_whisper_model,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionRequest,
     TranscriptionResponse,
     TranscriptionSegment,

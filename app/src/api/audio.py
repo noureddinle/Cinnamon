@@ -8,9 +8,9 @@ from tempfile import NamedTemporaryFile
 
 from fastapi import UploadFile
 
-from app.src.core.config import settings
-from app.src.core.exceptions import AudioTooLargeError, InvalidAudioError
-from src.inferance.transcription.audio import SUPPORTED_AUDIO_EXTENSIONS
+from src.core.config import settings
+from src.core.exceptions import AudioTooLargeError, InvalidAudioError
+from src.inference.transcription.audio import SUPPORTED_AUDIO_EXTENSIONS
 
 _UPLOAD_CHUNK_SIZE = 1024 * 1024
 
@@ -19,7 +19,7 @@ _UPLOAD_CHUNK_SIZE = 1024 * 1024
 async def save_audio_upload(upload: UploadFile) -> AsyncIterator[Path]:
     suffix = _validate_filename(upload.filename)
     max_bytes = settings.max_audio_upload_mb * 1024 * 1024
-    with NamedTemporaryFile(prefix="meeting-ai-", suffix=suffix, delete=False) as temporary:
+    with NamedTemporaryFile(prefix="cinnamon-", suffix=suffix, delete=False) as temporary:
         path = Path(temporary.name)
         try:
             total_bytes = 0

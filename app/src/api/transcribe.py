@@ -9,13 +9,13 @@ from fastapi import (
     UploadFile,
 )
 
-from app.src.api.audio import (
+from src.api.audio import (
     save_audio_upload,
 )
-from src.inferance.transcription.transcriber import (
+from src.inference.transcription.transcriber import (
     transcribe_file,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionRequest,
     TranscriptionResponse,
 )

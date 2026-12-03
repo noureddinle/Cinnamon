@@ -4,8 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
 
-from app.src.core.config import settings
-from app.src.core.exceptions import TokenBudgetExceededError
+from src.core.config import settings
+from src.core.exceptions import TokenBudgetExceededError
 
 TokenCounter = Callable[[str], int]
 TokenTruncator = Callable[[str, int], str]

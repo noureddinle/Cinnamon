@@ -22,11 +22,11 @@ pytestmark = pytest.mark.integration
 
 @pytest_asyncio.fixture
 async def database(job, monkeypatch):
-    url = os.environ.get("EVALUATION_TEST_DATABASE_URL")
+    url = os.environ.get("CINNAMON_TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set EVALUATION_TEST_DATABASE_URL to enable disposable PostgreSQL tests")
+        pytest.skip("Set CINNAMON_TEST_DATABASE_URL to enable disposable PostgreSQL tests")
 
-    name = "evaluation_queue_" + uuid4().hex
+    name = "cinnamon_queue_" + uuid4().hex
     admin = await asyncpg.connect(url)
     await admin.execute(f'CREATE DATABASE "{name}"')
     dsn = urlunsplit(urlsplit(url)._replace(path="/" + name))

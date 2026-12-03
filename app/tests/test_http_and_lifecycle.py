@@ -5,13 +5,12 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from app.src.api import health, lifespan, speaker
-from app.src.api import transcribe
-from app.src.jobs import consume
-from app.src.main import app
-from app.src.schemas.health import DependencyHealth, ServiceStatus
-from app.src.schemas.speaker import SpeakerDetectionResponse
-from app.src.schemas.transcription import TranscriptionResponse
+from src.api import health, lifespan, speaker, transcribe
+from src.jobs import worker
+from src.main import app
+from src.schemas.health import DependencyHealth, ServiceStatus
+from src.schemas.speaker import SpeakerDetectionResponse
+from src.schemas.transcription import TranscriptionResponse
 
 
 @pytest.mark.asyncio
@@ -72,10 +71,10 @@ async def test_worker_initializes_and_closes_both_pools(monkeypatch):
     jobs = AsyncMock()
     vectors = AsyncMock()
     llm = AsyncMock()
-    monkeypatch.setattr(consume, "job_execution_store", jobs)
-    monkeypatch.setattr(consume, "vector_database", vectors)
-    monkeypatch.setattr(consume, "vllm_client", llm)
-    async with consume.worker_lifespan():
+    monkeypatch.setattr(worker, "job_queue", jobs)
+    monkeypatch.setattr(worker, "vector_database", vectors)
+    monkeypatch.setattr(worker, "vllm_client", llm)
+    async with worker.worker_lifespan():
         jobs.connect.assert_awaited_once()
         vectors.connect.assert_awaited_once()
     jobs.close.assert_awaited_once()
@@ -87,11 +86,11 @@ async def test_worker_initializes_and_closes_both_pools(monkeypatch):
 async def test_failed_worker_startup_still_closes_dependencies(monkeypatch):
     jobs, vectors, llm = AsyncMock(), AsyncMock(), AsyncMock()
     vectors.connect.side_effect = RuntimeError("database unavailable")
-    monkeypatch.setattr(consume, "job_execution_store", jobs)
-    monkeypatch.setattr(consume, "vector_database", vectors)
-    monkeypatch.setattr(consume, "vllm_client", llm)
+    monkeypatch.setattr(worker, "job_queue", jobs)
+    monkeypatch.setattr(worker, "vector_database", vectors)
+    monkeypatch.setattr(worker, "vllm_client", llm)
     with pytest.raises(RuntimeError, match="database unavailable"):
-        async with consume.worker_lifespan():
+        async with worker.worker_lifespan():
             pytest.fail("Failed startup must not serve work")
     jobs.close.assert_awaited_once()
     vectors.close.assert_awaited_once()

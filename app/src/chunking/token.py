@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-from app.src.embedding.model import get_embedding_model
+from src.embedding.model import get_embedding_model
 
 
 @lru_cache(maxsize=1)

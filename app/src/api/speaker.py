@@ -9,14 +9,14 @@ from fastapi import (
     UploadFile,
 )
 
-from app.src.api.audio import (
+from src.api.audio import (
     save_audio_upload,
 )
-from app.src.schemas.speaker import (
+from src.schemas.speaker import (
     SpeakerDetectionRequest,
     SpeakerDetectionResponse,
 )
-from app.src.speaker.detect import (
+from src.speaker.detect import (
     detect_speaker_turns,
 )
 

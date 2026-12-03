@@ -1,6 +1,6 @@
 {
   "database": "PostgreSQL + pgvector",
-  "table_count": 32,
+  "table_count": 33,
   "files": [
     "000_extensions.sql",
     "001_users.sql",
@@ -35,6 +35,7 @@
     "030_webhook_endpoints.sql",
     "031_webhook_deliveries.sql",
     "032_api_keys.sql",
+    "033_proposals.sql",
     "999_verify_schema.sql"
   ]
 }

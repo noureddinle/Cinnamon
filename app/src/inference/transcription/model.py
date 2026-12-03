@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from faster_whisper import WhisperModel
 
-from app.src.core.config import settings
-from app.src.core.exceptions import ConfigurationError
+from src.core.config import settings
+from src.core.exceptions import ConfigurationError
 
 
 @lru_cache(maxsize=1)

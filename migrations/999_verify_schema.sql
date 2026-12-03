@@ -34,7 +34,8 @@ DECLARE
         'audit_logs',
         'webhook_endpoints',
         'webhook_deliveries',
-        'api_keys'
+        'api_keys',
+        'proposals'
     ];
     missing_table TEXT;
 BEGIN
@@ -67,5 +68,5 @@ WHERE table_schema = 'public'
       'meeting_vector_chunks','ai_job_executions','ai_chat_threads',
       'ai_chat_messages','ai_chat_sources','calendar_events',
       'subscriptions','usage_events','audit_logs','webhook_endpoints',
-      'webhook_deliveries','api_keys'
+      'webhook_deliveries','api_keys','proposals'
   ]);

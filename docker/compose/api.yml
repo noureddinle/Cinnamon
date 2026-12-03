@@ -1,8 +1,8 @@
-name: meeting-ai
+name: cinnamon
 
 services:
   api:
-    image: ${API_IMAGE:-meeting-ai-api:local}
+    image: ${API_IMAGE:-cinnamon-api:local}
     build:
       context: ../..
       dockerfile: docker/api/Dockerfile

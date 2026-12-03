@@ -10,7 +10,7 @@ from contextlib import suppress
 from src.inference.transcription.session import (
     TranscriptionSession,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     LiveTranscriptionChunk,
 )
 

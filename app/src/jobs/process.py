@@ -2,51 +2,51 @@ from __future__ import annotations
 
 import asyncio
 
-from app.src.chunking.chunks import (
+from src.chunking.chunks import (
     build_transcript_chunks,
 )
-from app.src.core.exceptions import InvalidAudioError
-from app.src.embedding.documents import (
+from src.core.exceptions import InvalidAudioError
+from src.embedding.documents import (
     embed_documents,
 )
-from src.inferance.transcription.transcriber import (
+from src.inference.transcription.transcriber import (
     transcribe_file,
 )
-from app.src.jobs.audio import (
+from src.jobs.audio import (
     materialize_audio,
 )
-from app.src.meeting.analyze import (
+from src.meeting.analyze import (
     analyze_meeting,
 )
-from app.src.schemas.embedding import (
+from src.schemas.embedding import (
     DocumentEmbeddingRequest,
     EmbeddingDocument,
 )
-from app.src.schemas.jobs import (
+from src.schemas.jobs import (
     MeetingProcessingArtifact,
     MeetingProcessingJob,
 )
-from app.src.schemas.meeting import (
+from src.schemas.meeting import (
     MeetingAnalysisRequest,
     MeetingContext,
 )
-from app.src.schemas.speaker import (
+from src.schemas.speaker import (
     SpeakerDetectionRequest,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionRequest,
 )
-from app.src.schemas.vector import (
+from src.schemas.vector import (
     SyncMeetingChunksRequest,
     VectorChunkWrite,
 )
-from app.src.speaker.detect import (
+from src.speaker.detect import (
     detect_speaker_turns,
 )
-from app.src.speaker.merge import (
+from src.speaker.merge import (
     merge_speakers_into_transcript,
 )
-from app.src.vector.sync import (
+from src.vector.sync import (
     sync_meeting_chunks,
 )
 

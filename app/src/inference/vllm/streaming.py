@@ -7,13 +7,13 @@ from typing import Any
 
 import httpx
 
-from app.src.core.exceptions import LLMResponseError
-from src.inferance.vllm.builder import (
+from src.core.exceptions import LLMResponseError
+from src.inference.vllm.builder import (
     build_chat_request,
 )
-from src.inferance.vllm.client import vllm_client
-from app.src.schemas.common import TokenUsage
-from app.src.schemas.llm import (
+from src.inference.vllm.client import vllm_client
+from src.schemas.common import TokenUsage
+from src.schemas.llm import (
     LLMRequest,
     LLMStreamEvent,
     ToolCall,

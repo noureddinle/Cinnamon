@@ -4,15 +4,15 @@ import asyncio
 
 from fastapi import APIRouter, Response
 
-from app.src.core.config import settings
-from src.inferance.vllm.health import (
+from src.core.config import settings
+from src.inference.vllm.health import (
     check_vllm_health,
 )
-from app.src.schemas.health import (
+from src.schemas.health import (
     HealthResponse,
     ServiceStatus,
 )
-from app.src.vector.health import (
+from src.vector.health import (
     check_vector_health,
 )
 

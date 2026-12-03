@@ -1,8 +1,8 @@
-name: meeting-ai
+name: cinnamon
 
 services:
   worker:
-    image: ${WORKER_IMAGE:-meeting-ai-worker:local}
+    image: ${WORKER_IMAGE:-cinnamon-worker:local}
     build:
       context: ../..
       dockerfile: docker/worker/Dockerfile

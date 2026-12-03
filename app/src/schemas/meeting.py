@@ -5,8 +5,8 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.src.schemas.common import BaseSchema
-from app.src.schemas.transcription import TranscriptionSegment
+from src.schemas.common import BaseSchema
+from src.schemas.transcription import TranscriptionSegment
 
 
 class MeetingParticipant(BaseSchema):

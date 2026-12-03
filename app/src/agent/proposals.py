@@ -17,20 +17,20 @@ from uuid import UUID
 
 import asyncpg
 
-from app.src.agent.schemas import (
+from src.agent.schemas import (
     AgentProposal,
     CreateActionItemPayload,
     ProposalKind,
     ProposalStatus,
 )
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     ProposalNotFoundError,
     ProposalStateError,
     ToolInputError,
     WorkspaceAccessError,
 )
-from app.src.vector.connection import vector_database
+from src.vector.connection import vector_database
 
 _WRITE_ROLES = ("owner", "admin", "member")
 
@@ -54,8 +54,8 @@ WHERE ma.meeting_id = $1
 """
 
 _INSERT_PROPOSAL_SQL = """
-INSERT INTO agent_proposals (
-    workspace_id, requested_by_user_id, agent_run_id, kind,
+INSERT INTO proposals (
+    workspace_id, requested_by_user_id, run_id, kind,
     summary, payload, idempotency_key, expires_at
 )
 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)
@@ -66,7 +66,7 @@ RETURNING *
 
 _PENDING_BY_KEY_SQL = """
 SELECT *
-FROM agent_proposals
+FROM proposals
 WHERE workspace_id = $1
   AND idempotency_key = $2
   AND status = 'pending'
@@ -74,14 +74,14 @@ WHERE workspace_id = $1
 
 _GET_PROPOSAL_SQL = """
 SELECT *
-FROM agent_proposals
+FROM proposals
 WHERE id = $1
   AND workspace_id = $2
 """
 
 _LOCK_PROPOSAL_SQL = """
 SELECT *
-FROM agent_proposals
+FROM proposals
 WHERE id = $1
   AND workspace_id = $2
 FOR UPDATE
@@ -94,7 +94,7 @@ RETURNING id
 """
 
 _MARK_EXECUTED_SQL = """
-UPDATE agent_proposals
+UPDATE proposals
 SET status = 'executed',
     decided_by_user_id = $2,
     decided_at = NOW(),
@@ -106,7 +106,7 @@ RETURNING *
 """
 
 _MARK_REJECTED_SQL = """
-UPDATE agent_proposals
+UPDATE proposals
 SET status = 'rejected',
     decided_by_user_id = $2,
     decided_at = NOW(),
@@ -116,7 +116,7 @@ RETURNING *
 """
 
 _MARK_EXPIRED_SQL = """
-UPDATE agent_proposals
+UPDATE proposals
 SET status = 'expired',
     decided_at = NOW()
 WHERE id = $1
@@ -390,7 +390,7 @@ def _to_proposal(row: Any) -> AgentProposal:
     return AgentProposal(
         id=row["id"],
         workspace_id=row["workspace_id"],
-        agent_run_id=row["agent_run_id"],
+        agent_run_id=row["run_id"],
         kind=ProposalKind(row["kind"]),
         status=ProposalStatus(row["status"]),
         summary=row["summary"],

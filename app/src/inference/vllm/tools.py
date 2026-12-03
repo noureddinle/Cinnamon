@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from app.src.core.exceptions import LLMResponseError
-from app.src.schemas.llm import (
+from src.core.exceptions import LLMResponseError
+from src.schemas.llm import (
     ChatMessage,
     MessageRole,
     ToolCall,

@@ -4,13 +4,13 @@ import asyncio
 from pathlib import Path
 from threading import Lock
 
-from app.src.core.exceptions import InvalidAudioError
-from app.src.schemas.speaker import (
+from src.core.exceptions import InvalidAudioError
+from src.schemas.speaker import (
     SpeakerDetectionRequest,
     SpeakerDetectionResponse,
     SpeakerTurn,
 )
-from app.src.speaker.model import (
+from src.speaker.model import (
     get_speaker_pipeline,
 )
 

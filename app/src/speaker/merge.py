@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from app.src.schemas.speaker import (
+from src.schemas.speaker import (
     SpeakerDetectionResponse,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionResponse,
     TranscriptionSegment,
 )
-from app.src.speaker.assign import (
+from src.speaker.assign import (
     assign_speaker,
 )
 

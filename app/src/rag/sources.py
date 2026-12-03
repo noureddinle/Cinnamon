@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import re
 
-from app.src.schemas.rag import RAGSource
-from app.src.schemas.vector import (
+from src.schemas.rag import RAGSource
+from src.schemas.vector import (
     VectorSearchResult,
 )
 

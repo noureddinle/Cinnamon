@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-from datetime import date
 import json
+from datetime import date
 from typing import Any
 from uuid import UUID
 
 from langchain.tools import ToolRuntime, tool
 
+from src.agent import web
 from src.agent.context import AgentContext
 from src.agent.proposals import create_action_item_proposal
-from src.agent import web
 from src.agent.schemas import ActionItemPriority, CreateActionItemPayload
+from src.core.config import settings
+from src.core.exceptions import SearchUnavailableError, ToolInputError
 from src.rag.retrieve import retrieve_sources
 from src.schemas.rag import RAGQuestionRequest
 from src.vector.connection import vector_database
-from src.core.exceptions import SearchUnavailableError, ToolInputError
-from src.core.config import settings
 
 _SEARCH_TOP_K = 6
 _MAX_ACTION_ITEMS = 25

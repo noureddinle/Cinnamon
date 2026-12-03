@@ -2,22 +2,22 @@ from __future__ import annotations
 
 import asyncio
 
-from app.src.meeting.action import (
+from src.meeting.action import (
     extract_meeting_action_items,
 )
-from app.src.meeting.decisions import (
+from src.meeting.decisions import (
     extract_meeting_decisions,
 )
-from app.src.meeting.generation.summary import (
+from src.meeting.generation.summary import (
     generate_meeting_summary,
 )
-from app.src.meeting.generation.title import (
+from src.meeting.generation.title import (
     generate_meeting_title,
 )
-from app.src.meeting.topics import (
+from src.meeting.topics import (
     extract_meeting_topics,
 )
-from app.src.schemas.meeting import (
+from src.schemas.meeting import (
     MeetingAnalysisRequest,
     MeetingAnalysisResponse,
 )

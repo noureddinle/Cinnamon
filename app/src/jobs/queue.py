@@ -23,7 +23,7 @@ import asyncpg
 
 from src.core.config import settings
 from src.core.exceptions import ConfigurationError, IntegrationError
-from app.src.jobs.parse import InvalidJobMessageError, parse_job_message
+from src.jobs.parse import InvalidJobMessageError, parse_job_message
 from src.schemas.jobs import MeetingProcessingJob
 
 JOBS_CHANNEL = "ai_jobs"

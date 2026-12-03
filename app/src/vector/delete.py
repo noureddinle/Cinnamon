@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from app.src.core.exceptions import AIError
-from app.src.schemas.vector import (
+from src.core.exceptions import AIError
+from src.schemas.vector import (
     DeleteMeetingChunksResponse,
 )
-from app.src.vector.connection import (
+from src.vector.connection import (
     vector_database,
 )
 

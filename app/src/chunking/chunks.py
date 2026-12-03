@@ -2,29 +2,29 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from app.src.chunking.format import (
+from src.chunking.format import (
     chunk_token_count,
     format_chunk_text,
 )
-from app.src.chunking.group import (
+from src.chunking.group import (
     group_chunk_units,
 )
-from app.src.chunking.overlap import (
+from src.chunking.overlap import (
     add_chunk_overlap,
 )
-from app.src.chunking.split import (
+from src.chunking.split import (
     split_transcript_segments,
 )
-from app.src.chunking.token import (
+from src.chunking.token import (
     count_tokens,
 )
-from app.src.schemas.chunking import (
+from src.schemas.chunking import (
     ChunkingOptions,
     ChunkingResponse,
     ChunkUnit,
     TranscriptChunk,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionResponse,
 )
 

@@ -5,12 +5,12 @@ from threading import Lock
 
 import numpy as np
 
-from app.src.core.config import settings
-from app.src.core.exceptions import AIError
-from app.src.embedding.model import (
+from src.core.config import settings
+from src.core.exceptions import AIError
+from src.embedding.model import (
     get_embedding_model,
 )
-from app.src.schemas.embedding import (
+from src.schemas.embedding import (
     DocumentEmbedding,
     DocumentEmbeddingRequest,
     DocumentEmbeddingResponse,

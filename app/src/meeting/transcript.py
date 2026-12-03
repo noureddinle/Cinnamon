@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     TokenBudgetExceededError,
 )
-from src.inferance.vllm.tokenizer import (
+from src.inference.vllm.tokenizer import (
     count_text_tokens,
 )
-from app.src.schemas.meeting import (
+from src.schemas.meeting import (
     MeetingAnalysisRequest,
     MeetingContext,
 )
-from app.src.schemas.transcription import (
+from src.schemas.transcription import (
     TranscriptionSegment,
 )
 

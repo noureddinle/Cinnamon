@@ -1,8 +1,8 @@
-name: meeting-ai
+name: cinnamon
 
 services:
   speech:
-    image: ${SPEECH_IMAGE:-meeting-ai-speech:local}
+    image: ${SPEECH_IMAGE:-cinnamon-speech:local}
     build:
       context: ../..
       dockerfile: docker/speech/Dockerfile

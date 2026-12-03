@@ -1,4 +1,4 @@
-# Meeting AI — PostgreSQL Migration Pack
+# Cinnamon — PostgreSQL Migration Pack
 
 This pack targets PostgreSQL with pgvector.
 
@@ -11,31 +11,21 @@ This pack targets PostgreSQL with pgvector.
 - Secret material is stored only as hashes or encrypted ciphertext.
 - AI hidden reasoning / chain-of-thought is never persisted.
 - `meeting_vector_chunks.embedding` is `VECTOR(1024)` for the current BGE-M3 embedding design.
-- GCP resources (Pub/Sub, buckets, IAM, service accounts, etc.) are **not** created here; they are provisioned through Terraform.
+- GCP resources (buckets, IAM, service accounts, etc.) are **not** created here; they are provisioned through Terraform.
 - Application migrations own PostgreSQL tables only.
 
 ## Execution
 
-Run files in lexical order. Example on Linux/macOS:
+Run the migration runner from `app/` with `VECTOR_DATABASE_URL` set:
 
 ```bash
-for f in migrations/*.sql; do
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
-done
+uv run python -m src.migrate
 ```
 
-PowerShell:
-
-```powershell
-Get-ChildItem .\migrations\*.sql |
-  Sort-Object Name |
-  ForEach-Object {
-    psql $env:DATABASE_URL -v ON_ERROR_STOP=1 -f $_.FullName
-    if ($LASTEXITCODE -ne 0) { throw "Migration failed: $($_.Name)" }
-  }
-```
-
-`999_verify_schema.sql` is optional but recommended after a fresh install.
+It applies each file once, in lexical order, and records it in
+`schema_migrations` with a checksum; editing an applied file stops the run.
+`999_verify_schema.sql` is not recorded and checks the schema after every run.
+The `migrations` image runs the same command as a Cloud Run job.
 
 ## Migration order
 
@@ -44,13 +34,14 @@ Get-ChildItem .\migrations\*.sql |
 007-012 meetings, speakers, transcripts  
 013-020 AI runs, analyses, notes, decisions, actions, topics  
 021 vector chunks  
-022 async AI job execution state  
+022 AI job queue  
 023-025 AI chat and grounding sources  
 026 calendar synchronization  
 027-028 billing and usage  
 029 audit log  
 030-031 webhooks  
 032 API keys  
+033 agent proposals  
 999 verification
 
 ## Important

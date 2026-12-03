@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import asyncio
 
-from app.src.core.config import settings
-from app.src.core.exceptions import InvalidAudioError, TranscriptionError
-from src.inferance.transcription.audio import pcm16_to_float32
-from src.inferance.transcription.lang import normalize_language
-from src.inferance.transcription.model import get_whisper_model
-from app.src.schemas.transcription import LiveTranscriptionChunk
+from src.core.config import settings
+from src.core.exceptions import InvalidAudioError, TranscriptionError
+from src.inference.transcription.audio import pcm16_to_float32
+from src.inference.transcription.lang import normalize_language
+from src.inference.transcription.model import get_whisper_model
+from src.schemas.transcription import LiveTranscriptionChunk
 
 
 class TranscriptionSession:

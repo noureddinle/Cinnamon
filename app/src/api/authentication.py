@@ -5,7 +5,7 @@ from hmac import compare_digest
 from fastapi import HTTPException, Security, status
 from fastapi.security import APIKeyHeader
 
-from app.src.core.config import settings
+from src.core.config import settings
 
 _internal_api_key = APIKeyHeader(
     name="X-Internal-API-Key",

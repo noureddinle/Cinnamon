@@ -4,7 +4,7 @@ from enum import StrEnum
 
 from pydantic import Field
 
-from app.src.schemas.common import BaseSchema
+from src.schemas.common import BaseSchema
 
 
 class ServiceStatus(StrEnum):
@@ -20,7 +20,7 @@ class DependencyHealth(BaseSchema):
 
 
 class HealthResponse(BaseSchema):
-    service: str = "meeting-ai"
+    service: str = "cinnamon"
 
     status: ServiceStatus
 

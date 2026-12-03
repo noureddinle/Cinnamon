@@ -1,5 +1,5 @@
 resource "google_storage_bucket" "terraform_state" {
-  name          = "${var.project_id}-software-tfstate"
+  name          = "${var.project_id}-cinnamon-tfstate"
   project       = var.project_id
   location      = upper(var.region)
   storage_class = "STANDARD"
@@ -10,7 +10,7 @@ resource "google_storage_bucket" "terraform_state" {
   deletion_policy             = "PREVENT"
 
   labels = {
-    application = "software"
+    application = "cinnamon"
     environment = "dev"
     purpose     = "terraform-state"
   }

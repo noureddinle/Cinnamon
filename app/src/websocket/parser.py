@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import TypeAdapter, ValidationError
 
-from app.src.schemas.websocket import ClientMessage
+from src.schemas.websocket import ClientMessage
 
 _client_message_adapter = TypeAdapter(ClientMessage)
 

@@ -6,15 +6,16 @@ from uuid import UUID
 
 import jwt
 import pytest
-from app.tests.conftest import typescript_contract
+from conftest import wire_contract
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from starlette.websockets import WebSocketDisconnect
 
-from app.src.core.config import settings
-from src.inferance.transcription import session
-from app.src.main import app
-from app.src.websocket.auth import create_realtime_token
+from src.core.config import settings
+from src.inference.transcription import session
+from src.main import app
+from src.schemas.websocket import ReadyMessage, TranscriptMessage
+from src.websocket.auth import create_realtime_token
 
 
 @pytest.fixture
@@ -51,7 +52,7 @@ def test_realtime_token_is_bound_to_session(secret):
 
 
 def test_expired_realtime_token_is_rejected(secret):
-    claims = jwt.decode(token(), secret, algorithms=["HS256"], audience="meeting-ai:transcription")
+    claims = jwt.decode(token(), secret, algorithms=["HS256"], audience="cinnamon:transcription")
     claims["exp"] = datetime.now(UTC) - timedelta(seconds=1)
     expired = jwt.encode(claims, secret, algorithm="HS256")
     with (
@@ -72,9 +73,9 @@ def test_authenticated_audio_session_uses_canonical_frames(secret, monkeypatch):
     ) as websocket:
         websocket.send_json({"type": "start", "sampleRate": 16000, "flushSeconds": 0.5})
         ready = websocket.receive_json()
-        assert typescript_contract("wsServer", ready)["type"] == "ready"
+        assert wire_contract(ReadyMessage, ready)["type"] == "ready"
         websocket.send_bytes(b"\x00\x00" * 8000)
         result = websocket.receive_json()
-        assert typescript_contract("wsServer", result)["chunk"]["isFinal"] is True
+        assert wire_contract(TranscriptMessage, result)["chunk"]["isFinal"] is True
         websocket.send_json({"type": "stop"})
         assert websocket.receive_json() == {"type": "stopped", "sessionId": "session1"}

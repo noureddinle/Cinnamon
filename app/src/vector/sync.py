@@ -6,14 +6,14 @@ import asyncpg
 import numpy as np
 from pgvector import Vector as PgVector
 
-from app.src.core.config import settings
-from app.src.core.exceptions import AIError
-from app.src.schemas.vector import (
+from src.core.config import settings
+from src.core.exceptions import AIError
+from src.schemas.vector import (
     SyncMeetingChunksRequest,
     SyncMeetingChunksResponse,
     VectorChunkWrite,
 )
-from app.src.vector.connection import (
+from src.vector.connection import (
     vector_database,
 )
 

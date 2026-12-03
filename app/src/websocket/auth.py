@@ -6,11 +6,11 @@ from uuid import UUID
 import jwt
 from fastapi import WebSocket
 
-from app.src.core.config import settings
-from app.src.core.exceptions import ConfigurationError
+from src.core.config import settings
+from src.core.exceptions import ConfigurationError
 
-_AUDIENCE = "meeting-ai:transcription"
-_ISSUER = "software-api"
+_AUDIENCE = "cinnamon:transcription"
+_ISSUER = "cinnamon-api"
 
 
 def _secret() -> str:

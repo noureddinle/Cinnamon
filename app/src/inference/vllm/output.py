@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ValidationError
 
-from app.src.core.exceptions import LLMResponseError
-from src.inferance.vllm.builder import (
+from src.core.exceptions import LLMResponseError
+from src.inference.vllm.builder import (
     build_structured_request,
 )
-from src.inferance.vllm.client import vllm_client
-from src.inferance.vllm.parser import (
+from src.inference.vllm.client import vllm_client
+from src.inference.vllm.parser import (
     parse_chat_response,
 )
-from app.src.schemas.llm import (
+from src.schemas.llm import (
     StructuredLLMRequest,
 )
 

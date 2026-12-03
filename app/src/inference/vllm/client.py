@@ -6,8 +6,8 @@ from typing import Any
 
 import httpx
 
-from app.src.core.config import settings
-from app.src.core.exceptions import (
+from src.core.config import settings
+from src.core.exceptions import (
     LLMResponseError,
     LLMTimeoutError,
     LLMUnavailableError,

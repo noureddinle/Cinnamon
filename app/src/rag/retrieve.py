@@ -1,23 +1,23 @@
 from __future__ import annotations
 
-from app.src.core.config import settings
-from app.src.embedding.query import (
+from src.core.config import settings
+from src.embedding.query import (
     embed_query,
 )
-from app.src.rag.sources import (
+from src.rag.sources import (
     select_sources,
 )
-from app.src.schemas.embedding import (
+from src.schemas.embedding import (
     QueryEmbeddingRequest,
 )
-from app.src.schemas.rag import (
+from src.schemas.rag import (
     RAGQuestionRequest,
     RAGSource,
 )
-from app.src.schemas.vector import (
+from src.schemas.vector import (
     VectorSearchRequest,
 )
-from app.src.vector.search import (
+from src.vector.search import (
     search_chunks,
 )
 

@@ -5,7 +5,7 @@ from enum import StrEnum
 
 from pydantic import Field, HttpUrl
 
-from app.src.schemas.common import BaseSchema
+from src.schemas.common import BaseSchema
 
 
 class SearchSource(StrEnum):

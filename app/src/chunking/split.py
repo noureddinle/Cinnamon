@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import re
 
-from app.src.chunking.token import (
+from src.chunking.token import (
     count_tokens,
     split_text_by_tokens,
 )
-from app.src.schemas.chunking import ChunkUnit
-from app.src.schemas.transcription import (
+from src.schemas.chunking import ChunkUnit
+from src.schemas.transcription import (
     TranscriptionSegment,
 )
 

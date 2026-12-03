@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from app.src.schemas.common import (
+from src.schemas.common import (
     BaseSchema,
     TokenUsage,
 )

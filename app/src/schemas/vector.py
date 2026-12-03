@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from app.src.schemas.common import BaseSchema
+from src.schemas.common import BaseSchema
 
 
 class VectorChunkWrite(BaseSchema):

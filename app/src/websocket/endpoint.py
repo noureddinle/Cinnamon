@@ -13,8 +13,8 @@ from fastapi import (
 from src.inference.transcription.session import (
     TranscriptionSession,
 )
-from app.src.schemas.transcription import LiveTranscriptionChunk
-from app.src.schemas.websocket import (
+from src.schemas.transcription import LiveTranscriptionChunk
+from src.schemas.websocket import (
     PingMessage,
     PongMessage,
     ReadyMessage,
@@ -23,19 +23,19 @@ from app.src.schemas.websocket import (
     TranscriptMessage,
     WebSocketErrorMessage,
 )
-from app.src.websocket.audio import (
+from src.websocket.audio import (
     AudioQueueFullError,
     AudioWorker,
 )
-from app.src.websocket.auth import authenticate_realtime
-from app.src.websocket.connection import (
+from src.websocket.auth import authenticate_realtime
+from src.websocket.connection import (
     connection,
 )
-from app.src.websocket.parser import (
+from src.websocket.parser import (
     InvalidWebSocketMessageError,
     parse_client_message,
 )
-from app.src.websocket.session import (
+from src.websocket.session import (
     session_registry,
 )
 

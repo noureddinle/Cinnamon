@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.src.core.config import settings
-from src.inferance.vllm.tools import (
+from src.core.config import settings
+from src.inference.vllm.tools import (
     serialize_tool_calls,
     serialize_tools,
 )
-from app.src.schemas.llm import (
+from src.schemas.llm import (
     ChatMessage,
     LLMRequest,
     MessageRole,

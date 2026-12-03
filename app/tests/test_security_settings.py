@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from app.src.core.config import Settings
+from src.core.config import Settings
 
 
 @pytest.mark.parametrize("environment", ["development", "test", "staging", "production"])
