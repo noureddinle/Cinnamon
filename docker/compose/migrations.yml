@@ -1,0 +1,15 @@
+name: meeting-ai
+
+services:
+  migrations:
+    image: ${MIGRATIONS_IMAGE:-meeting-ai-migrations:local}
+    build:
+      context: ../..
+      dockerfile: docker/migrations/Dockerfile
+    restart: "no"
+    env_file:
+      - .env.app
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false

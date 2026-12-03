@@ -23,28 +23,21 @@ from src.api.speaker import (
 from src.api.transcribe import (
     router as stt_router,
 )
+from src.api.agent import (
+    router as agent_router,
+)
 
 api_router = APIRouter()
-
-
-# Public infrastructure probes.
 api_router.include_router(health_router)
 
-
-# Internal authenticated API.
 v1_router = APIRouter(
     prefix="/v1",
     dependencies=[Depends(authenticate_internal_request)],
 )
-
-
 v1_router.include_router(stt_router)
-
 v1_router.include_router(speakers_router)
-
 v1_router.include_router(meeting_router)
-
 v1_router.include_router(rag_router)
-
+v1_router.include_router(agent_router)
 
 api_router.include_router(v1_router)
