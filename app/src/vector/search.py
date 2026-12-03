@@ -87,8 +87,6 @@ def _map_result(
 ) -> VectorSearchResult:
     score = float(row["score"])
 
-    # Protect Pydantic from tiny floating-point
-    # overshoots such as 1.00000001.
     score = max(
         -1.0,
         min(

@@ -10,7 +10,7 @@ from fastapi import (
     WebSocketDisconnect,
 )
 
-from src.inferance.transcription.session import (
+from src.inference.transcription.session import (
     TranscriptionSession,
 )
 from app.src.schemas.transcription import LiveTranscriptionChunk

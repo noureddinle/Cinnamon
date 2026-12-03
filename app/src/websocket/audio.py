@@ -7,7 +7,7 @@ from collections.abc import (
 )
 from contextlib import suppress
 
-from src.inferance.transcription.session import (
+from src.inference.transcription.session import (
     TranscriptionSession,
 )
 from app.src.schemas.transcription import (

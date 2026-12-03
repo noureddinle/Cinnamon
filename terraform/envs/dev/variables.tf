@@ -67,3 +67,8 @@ variable "api_invokers" {
   type        = map(string)
   default     = {}
 }
+
+variable "tavily_api_key" {
+  type      = string
+  sensitive = true
+}

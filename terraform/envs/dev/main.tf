@@ -165,6 +165,11 @@ module "secrets" {
         gpu = module.accounts.members["gpu"]
       }
     }
+    web-search = {
+      readers = {
+        api = module.accounts.members["api"]
+      }
+    }
   }
 
   values = {
@@ -172,6 +177,7 @@ module "secrets" {
     internal-key    = random_password.internal_key.result
     realtime-secret = random_password.realtime_secret.result
     huggingface     = var.huggingface_token
+    web-search      = var.tavily_api_key
   }
 
   depends_on = [module.apis]
@@ -268,6 +274,7 @@ module "api" {
     INTERNAL_API_KEY      = module.secrets.ids["internal-key"]
     REALTIME_TOKEN_SECRET = module.secrets.ids["realtime-secret"]
     HUGGINGFACE_TOKEN     = module.secrets.ids["huggingface"]
+    WEB_SEARCH_API_KEY    = module.secrets.ids["web-search"]
   }
 }
 
