@@ -1,11 +1,10 @@
 substitutions:
   _REGION: europe-west9
   _GPU_ZONE: europe-west4-a
-  _REPOSITORY: meeting-ai
-  _REGISTRY: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}
-  _API_SERVICE: meeting-ai-api
-  _MIGRATIONS_JOB: meeting-ai-migrations
-  _GPU_VM: meeting-ai-gpu
+  _REGISTRY: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/meeting-ai
+  _API: meeting-ai-api
+  _MIGRATIONS: meeting-ai-migrations
+  _GPU: meeting-ai-gpu
   _TAG: manual
 
 options:
@@ -20,8 +19,8 @@ options:
 timeout: 5400s
 
 steps:
-  # ---------------------------------------------------------------- images
-  - id: image-migrate
+  # ------------------------------------------------------------------ images
+  - id: build-migrations
     name: gcr.io/cloud-builders/docker
     waitFor: ["-"]
     entrypoint: bash
@@ -29,10 +28,10 @@ steps:
       - -c
       - |
         set -euo pipefail
-        docker build -f docker/migrate/Dockerfile -t ${_REGISTRY}/migrate:${_TAG} .
-        docker push ${_REGISTRY}/migrate:${_TAG}
+        docker build -f docker/migrations/Dockerfile -t ${_REGISTRY}/migrations:${_TAG} .
+        docker push ${_REGISTRY}/migrations:${_TAG}
 
-  - id: image-api
+  - id: build-api
     name: gcr.io/cloud-builders/docker
     waitFor: ["-"]
     entrypoint: bash
@@ -47,7 +46,22 @@ steps:
           -t ${_REGISTRY}/api:${_TAG} -t ${_REGISTRY}/api:latest .
         docker push --all-tags ${_REGISTRY}/api
 
-  - id: image-worker
+  - id: build-speech
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["-"]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        docker pull ${_REGISTRY}/speech:latest || true
+        docker build -f docker/speech/Dockerfile \
+          --build-arg BUILDKIT_INLINE_CACHE=1 \
+          --cache-from ${_REGISTRY}/speech:latest \
+          -t ${_REGISTRY}/speech:${_TAG} -t ${_REGISTRY}/speech:latest .
+        docker push --all-tags ${_REGISTRY}/speech
+
+  - id: build-worker
     name: gcr.io/cloud-builders/docker
     waitFor: ["-"]
     entrypoint: bash
@@ -62,39 +76,42 @@ steps:
           -t ${_REGISTRY}/worker:${_TAG} -t ${_REGISTRY}/worker:latest .
         docker push --all-tags ${_REGISTRY}/worker
 
-  # ---------------------------------------------------------------- migrate
+  # -------------------------------------------------------------- migrations
   - id: migrate
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    waitFor: ["image-migrate"]
+    waitFor: ["build-migrations"]
     entrypoint: bash
     args:
       - -c
       - |
         set -euo pipefail
-        gcloud run jobs update ${_MIGRATIONS_JOB} --region ${_REGION} --image ${_REGISTRY}/migrate:${_TAG}
-        gcloud run jobs execute ${_MIGRATIONS_JOB} --region ${_REGION} --wait
+        gcloud run jobs update ${_MIGRATIONS} --region ${_REGION} \
+          --image ${_REGISTRY}/migrations:${_TAG}
+        gcloud run jobs execute ${_MIGRATIONS} --region ${_REGION} --wait
 
-  # ---------------------------------------------------------------- deploy
+  # ------------------------------------------------------------------ deploy
   - id: deploy-api
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    waitFor: ["image-api", "migrate"]
+    waitFor: ["build-api", "migrate"]
     args:
       - run
       - services
       - update
-      - ${_API_SERVICE}
+      - ${_API}
       - --region=${_REGION}
       - --image=${_REGISTRY}/api:${_TAG}
 
-  # The VM's startup script reads worker-image and runs the compose files.
-  - id: deploy-worker
+  - id: deploy-gpu
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    waitFor: ["image-worker", "migrate"]
+    waitFor: ["build-speech", "build-worker", "migrate"]
     entrypoint: bash
     args:
       - -c
       - |
         set -euo pipefail
-        gcloud compute instances add-metadata ${_GPU_VM} --zone ${_GPU_ZONE} \
-          --metadata worker-image=${_REGISTRY}/worker:${_TAG}
-        gcloud compute instances reset ${_GPU_VM} --zone ${_GPU_ZONE}
+        gcloud compute instances add-metadata ${_GPU} --zone ${_GPU_ZONE} \
+          --metadata speech-image=${_REGISTRY}/speech:${_TAG},worker-image=${_REGISTRY}/worker:${_TAG}
+
+        # Rerun the startup script: compose recreates only speech and worker.
+        gcloud compute ssh ${_GPU} --zone ${_GPU_ZONE} --tunnel-through-iap --quiet \
+          --command "sudo google_metadata_script_runner startup"
