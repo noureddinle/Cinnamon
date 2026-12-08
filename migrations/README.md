@@ -1,6 +1,12 @@
 # Cinnamon — PostgreSQL Migration Pack
 
-This pack targets PostgreSQL with pgvector.
+I keep Cinnamon's application schema in SQL migrations targeting PostgreSQL
+with pgvector. The pack defines 33 application tables; the runner adds its own
+`schema_migrations` bookkeeping table.
+
+See the [data model guide](../docs/data-model.md) for the full table inventory,
+relationship diagram, versioning rules, and current Python persistence paths.
+The [project overview](../README.md) connects the schema to the AI workflows.
 
 ## Principles
 

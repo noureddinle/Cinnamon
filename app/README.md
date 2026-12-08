@@ -1,9 +1,18 @@
-# Cinnamon service
+# Cinnamon Python application
 
-Python 3.12 service for transcription, diarization, meeting analysis, embeddings,
-and retrieval, with a PostgreSQL-queue batch worker. Model imports and model loading are
-lazy: importing `src.main` does not load weights, initialize GPU libraries, or
-connect to PostgreSQL, GCS, or vLLM.
+I built the Python application around transcription, diarization, meeting
+analysis, embeddings, retrieval, and a PostgreSQL-backed job worker. This guide
+is the quickstart for working from `app/`.
+
+For the full project story and diagrams, start with the
+[project overview](../README.md). The implementation guides cover
+[architecture](../docs/architecture.md), [audio processing](../docs/processing.md),
+[jobs](../docs/jobs.md), [vectors and RAG](../docs/vector-rag.md),
+[the agent](../docs/agents.md), [API contracts](../docs/api.md),
+[configuration](../docs/configuration.md), and [operations](../docs/operations.md).
+
+Model imports and model loading are lazy: importing `src.main` does not load
+weights, initialize GPU libraries, or connect to PostgreSQL, GCS, or vLLM.
 
 ## Install and check
 
@@ -54,9 +63,10 @@ without configured authentication, and production settings require a key.
 Speech models run in the speech service (`src.speech:app`, port 8090 on the GPU
 VM): `/v1/stt/transcribe`, `/v1/speakers/detect`, and the realtime WebSocket.
 When the API has `SPEECH_URL` set, it forwards those HTTP requests unchanged and
-relays realtime sessions after checking the token; the speech service checks the
-token and `X-Internal-API-Key` again. Without `SPEECH_URL`, the API runs the
-speech models in-process, which needs the `asr` and `speakers` extras.
+adds its configured internal key; the speech service authenticates the HTTP
+request again. For realtime sessions, both endpoints check the signed session
+token. WebSockets do not use the HTTP key dependency. Without `SPEECH_URL`, the
+API runs the speech models in-process, which needs the `asr` and `speakers` extras.
 
 ```bash
 uv run --locked --no-sync uvicorn src.speech:app --host 127.0.0.1 --port 8090
@@ -88,10 +98,12 @@ uv run --locked --no-sync python -m src.jobs.worker
 `ai_job_executions` is the job queue. Producers insert jobs with
 `src.jobs.queue.enqueue_job` inside their own transaction. The worker wakes on
 `NOTIFY ai_jobs` and polls every `JOBS_POLL_SECONDS`, claims jobs with
-`FOR UPDATE SKIP LOCKED`, and renews an attempt-specific lease. An expired or
-replaced attempt cannot renew or complete the job, and loss of the lease cancels
-processing. Transient failures are re-queued with exponential backoff until
-`max_attempts`; other failures mark the job `failed`. Completed and failed jobs
+`FOR UPDATE SKIP LOCKED`, and renews an attempt-specific lease. Expired leases
+cannot renew; replaced attempts cannot complete the job. Completion checks the
+current attempt and running status rather than the expiry timestamp itself.
+Loss of the lease cancels the processing task. Transient failures are re-queued
+with exponential backoff until `max_attempts`; other failures mark the job
+`failed`. Completed and failed jobs
 send `NOTIFY ai_job_results` with the job, workspace, and meeting IDs. On
 shutdown, running jobs get `JOBS_SHUTDOWN_SECONDS` and are then released without
 counting the attempt.
